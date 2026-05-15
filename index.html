@@ -1,0 +1,1862 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuralPeer – CSE AIML Collaboration Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --bg: #070A0F;
+  --bg2: #0C1018;
+  --bg3: #111722;
+  --card: #131923;
+  --card2: #192030;
+  --border: #1E2A3A;
+  --border2: #253345;
+  --text: #E8F0FF;
+  --text2: #8FA3BF;
+  --text3: #4D6680;
+  --acc: #00D4AA;
+  --acc2: #00F5C4;
+  --acc-glow: rgba(0,212,170,0.18);
+  --acc-glow2: rgba(0,212,170,0.08);
+  --blue: #3B82F6;
+  --blue-glow: rgba(59,130,246,0.2);
+  --violet: #8B5CF6;
+  --pink: #EC4899;
+  --amber: #F59E0B;
+  --red: #EF4444;
+  --green: #22C55E;
+  --orange: #F97316;
+  --cyan: #06B6D4;
+  --sidebar-w: 248px;
+  --topbar-h: 58px;
+  --r: 12px;
+  --r-sm: 8px;
+  --r-lg: 18px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.4);
+  --glow: 0 0 20px var(--acc-glow);
+  --t: 0.2s ease;
+  --fh: 'Syne', sans-serif;
+  --fb: 'Plus Jakarta Sans', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+}
+[data-theme="light"] {
+  --bg: #F0F4F8;
+  --bg2: #E4EBF5;
+  --bg3: #EEF3FA;
+  --card: #FFFFFF;
+  --card2: #F5F8FF;
+  --border: #D0DCF0;
+  --border2: #B8CCE8;
+  --text: #0A1628;
+  --text2: #3D5070;
+  --text3: #7A96B8;
+  --acc-glow: rgba(0,212,170,0.12);
+  --acc-glow2: rgba(0,212,170,0.05);
+  --shadow: 0 4px 24px rgba(0,0,0,0.1);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background var(--t),color var(--t)}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--fb);cursor:pointer;border:none;outline:none}
+input,textarea,select{font-family:var(--fb);outline:none;border:none;background:transparent}
+img{max-width:100%}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ===== NEURAL BG PATTERN ===== */
+body::before {
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image: radial-gradient(circle at 20% 20%, rgba(0,212,170,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(59,130,246,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(139,92,246,0.03) 0%, transparent 60%);
+}
+[data-theme="light"] body::before { display:none; }
+
+/* ===== AUTH PAGE ===== */
+#auth-page{display:flex;align-items:center;justify-content:center;min-height:100vh;position:relative;overflow:hidden;z-index:1}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:0.12;pointer-events:none;animation:orbFloat 8s ease-in-out infinite}
+.auth-orb.o1{width:600px;height:600px;background:var(--acc);top:-200px;left:-200px;animation-delay:0s}
+.auth-orb.o2{width:400px;height:400px;background:var(--blue);bottom:-100px;right:-100px;animation-delay:4s}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+.auth-wrap{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:44px 40px;width:100%;max-width:460px;position:relative;z-index:2;
+  box-shadow:var(--shadow),0 0 0 1px rgba(0,212,170,0.08),inset 0 1px 0 rgba(255,255,255,0.04);animation:authSlide 0.5s ease}
+@keyframes authSlide{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.logo-icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--acc),#0099FF);
+  display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;
+  box-shadow:0 4px 20px var(--acc-glow)}
+.logo-text{font-family:var(--fh);font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.logo-text em{font-style:normal;color:var(--acc)}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;letter-spacing:1px;text-transform:uppercase;font-family:var(--fm)}
+.auth-tabs{display:flex;gap:3px;background:var(--bg2);border-radius:10px;padding:3px;margin-bottom:28px}
+.auth-tab{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;color:var(--text2);background:transparent;transition:all var(--t);text-align:center;cursor:pointer}
+.auth-tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.auth-title{font-family:var(--fh);font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-0.3px}
+.auth-sub{color:var(--text2);font-size:13px;margin-bottom:26px}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.fi{width:100%;padding:11px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);font-size:14px;transition:border-color var(--t),box-shadow var(--t)}
+.fi:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-glow)}
+.fi::placeholder{color:var(--text3)}
+.fg{margin-bottom:15px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fs{width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);font-size:14px;cursor:pointer;appearance:none;transition:border-color var(--t)}
+.fs:focus{border-color:var(--acc)}
+.fta{width:100%;padding:11px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);font-size:14px;resize:vertical;min-height:100px;line-height:1.6;transition:border-color var(--t),box-shadow var(--t)}
+.fta:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-glow)}
+.fta::placeholder{color:var(--text3)}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;
+  border-radius:var(--r-sm);font-size:13px;font-weight:600;transition:all var(--t);cursor:pointer;white-space:nowrap;border:none}
+.btn-acc{background:linear-gradient(135deg,var(--acc),#0099FF);color:#000;font-weight:700;box-shadow:0 4px 16px var(--acc-glow)}
+.btn-acc:hover{transform:translateY(-1px);box-shadow:0 6px 24px var(--acc-glow)}
+.btn-acc:active{transform:translateY(0)}
+.btn-sec{background:var(--bg2);border:1px solid var(--border);color:var(--text)}
+.btn-sec:hover{border-color:var(--border2);background:var(--card2)}
+.btn-ghost{background:transparent;color:var(--text2);padding:7px 12px}
+.btn-ghost:hover{background:var(--bg2);color:var(--text)}
+.btn-sm{padding:6px 13px;font-size:12px}
+.btn-w{width:100%}
+.btn-icon{padding:8px;width:34px;height:34px;border-radius:8px}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);color:var(--text2);cursor:pointer;transition:all var(--t)}
+.chip.on{border-color:var(--acc);color:var(--acc);background:var(--acc-glow2)}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--text3);font-size:12px}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ===== APP SHELL ===== */
+#app{display:none;height:100vh;overflow:hidden;position:relative;z-index:1}
+#app.on{display:flex}
+
+/* ===== SIDEBAR ===== */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;z-index:100}
+.sidebar::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--acc-glow),transparent)}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:16px 14px;border-bottom:1px solid var(--border)}
+.sb-logo-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#0099FF);
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:#000;flex-shrink:0}
+.sb-logo-text{font-family:var(--fh);font-size:17px;font-weight:800;letter-spacing:-0.3px}
+.sb-logo-text em{font-style:normal;color:var(--acc)}
+.sb-sec{padding:10px 8px;border-bottom:1px solid var(--border)}
+.sb-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:4px 8px 8px;font-family:var(--fm)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;
+  color:var(--text2);font-size:13px;font-weight:500;transition:all var(--t);white-space:nowrap;position:relative}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:var(--acc-glow2);color:var(--acc);border:1px solid rgba(0,212,170,0.15)}
+.nav-item .ni{width:18px;text-align:center;flex-shrink:0;font-size:14px}
+.nav-item .nb{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700}
+.sb-groups{padding:8px;flex:1;overflow-y:auto}
+.grp-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;transition:all var(--t)}
+.grp-item:hover{background:var(--card);color:var(--text)}
+.grp-item.active{background:var(--acc-glow2);color:var(--acc)}
+.ga{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff}
+.sb-bottom{padding:10px 8px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background var(--t)}
+.user-pill:hover{background:var(--card)}
+.uav{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;color:#fff}
+.uname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ulvl{font-size:10px;color:var(--text3);font-family:var(--fm)}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex-shrink:0;box-shadow:0 0 6px var(--acc)}
+.theme-toggle{width:42px;height:22px;border-radius:11px;border:1.5px solid var(--border);background:var(--bg2);position:relative;cursor:pointer;transition:all var(--t)}
+.theme-dot{width:14px;height:14px;border-radius:50%;background:var(--text3);position:absolute;top:2px;left:2px;transition:all var(--t)}
+[data-theme="light"] .theme-dot{left:22px;background:var(--acc)}
+
+/* ===== SIDEBAR OVERLAY ===== */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99}
+
+/* ===== MAIN ===== */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--topbar-h);min-height:var(--topbar-h);background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:0 18px;position:sticky;top:0;z-index:50}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--acc-glow),transparent)}
+.tb-ham{display:none;width:34px;height:34px;border-radius:8px;background:transparent;color:var(--text2);font-size:18px;align-items:center;justify-content:center;transition:all var(--t);flex-shrink:0}
+.tb-ham:hover{background:var(--card);color:var(--text)}
+.tb-title{font-family:var(--fh);font-size:17px;font-weight:800;flex-shrink:0;letter-spacing:-0.3px}
+.tb-search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;transition:all var(--t)}
+.tb-search:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-glow)}
+.tb-search i{color:var(--text3);font-size:13px}
+.tb-search input{flex:1;color:var(--text);font-size:13px}
+.tb-search input::placeholder{color:var(--text3)}
+.tb-acts{display:flex;align-items:center;gap:3px;margin-left:auto}
+.tb-btn{width:34px;height:34px;border-radius:9px;background:transparent;color:var(--text2);font-size:15px;
+  display:flex;align-items:center;justify-content:center;transition:all var(--t);position:relative;cursor:pointer}
+.tb-btn:hover{background:var(--card);color:var(--text)}
+.tb-btn .dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--acc);border:2px solid var(--bg2);box-shadow:0 0 6px var(--acc)}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* ===== PAGE TRANSITIONS ===== */
+.page{display:none;animation:pgIn 0.3s ease}
+.page.active{display:block}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== GRID ===== */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ga2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.gcol{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+
+/* ===== CARDS ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:all var(--t)}
+.card:hover{border-color:var(--border2)}
+.cclick{cursor:pointer}
+.cclick:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.card-acc{border-color:rgba(0,212,170,0.3);background:linear-gradient(135deg,var(--card),rgba(0,212,170,0.03))}
+
+/* ===== STAT CARDS ===== */
+.scard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;display:flex;align-items:center;gap:14px;transition:all var(--t)}
+.scard:hover{border-color:var(--border2);transform:translateY(-1px)}
+.sicon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.snum{font-family:var(--fh);font-size:26px;font-weight:800;line-height:1;letter-spacing:-1px}
+.slbl{font-size:12px;color:var(--text2);margin-top:3px}
+
+/* ===== SECTION HEADERS ===== */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.st{font-family:var(--fh);font-size:17px;font-weight:800;letter-spacing:-0.3px}
+.ssub{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* ===== FILTER BAR ===== */
+.fbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.fc{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);color:var(--text2);cursor:pointer;transition:all var(--t)}
+.fc:hover{border-color:var(--border2);color:var(--text)}
+.fc.on{border-color:var(--acc);color:var(--acc);background:var(--acc-glow2)}
+
+/* ===== TAGS ===== */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;transition:all var(--t);font-family:var(--fm)}
+.t-ml{background:rgba(0,212,170,0.12);color:var(--acc)}
+.t-dl{background:rgba(59,130,246,0.12);color:var(--blue)}
+.t-py{background:rgba(245,158,11,0.12);color:var(--amber)}
+.t-dsa{background:rgba(139,92,246,0.12);color:var(--violet)}
+.t-nlp{background:rgba(236,72,153,0.12);color:var(--pink)}
+.t-cv{background:rgba(6,182,212,0.12);color:var(--cyan)}
+.t-stat{background:rgba(249,115,22,0.12);color:var(--orange)}
+.t-nn{background:rgba(34,197,94,0.12);color:var(--green)}
+.t-hot{background:rgba(239,68,68,0.12);color:var(--red)}
+.t-def{background:var(--bg2);color:var(--text2)}
+.hot-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:800;background:linear-gradient(135deg,#FF6B35,#FF0080);color:#fff;animation:pulse 2s infinite;font-family:var(--fm)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+
+/* ===== PROGRESS ===== */
+.prog-bar{height:5px;border-radius:3px;background:var(--bg2);overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc),#0099FF);transition:width 0.8s ease}
+.lvl-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:linear-gradient(135deg,var(--acc),#0099FF);color:#000;font-family:var(--fm)}
+
+/* ===== QUESTION CARD ===== */
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;cursor:pointer;transition:all var(--t);margin-bottom:8px}
+.qcard:hover{border-color:rgba(0,212,170,0.3);box-shadow:0 4px 20px rgba(0,0,0,0.4),0 0 0 1px rgba(0,212,170,0.1)}
+.qcard:hover .qtitle{color:var(--acc)}
+.vote-col{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:42px}
+.vbtn{width:30px;height:26px;border-radius:6px;background:var(--bg2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all var(--t);border:1px solid var(--border)}
+.vbtn:hover{background:var(--acc-glow2);border-color:var(--acc);color:var(--acc)}
+.vbtn.up{background:var(--green);border-color:var(--green);color:#fff}
+.vbtn.dn{background:var(--red);border-color:var(--red);color:#fff}
+.vcnt{font-size:14px;font-weight:800;font-family:var(--fh)}
+.qbody{flex:1;min-width:0}
+.qtitle{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:6px;line-height:1.4;transition:color var(--t)}
+.qdesc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mi{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);font-family:var(--fm)}
+.mi i{font-size:10px}
+.acnt{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;font-family:var(--fm)}
+.acnt.yes{background:rgba(34,197,94,0.1);color:var(--green)}
+.acnt.no{background:rgba(239,68,68,0.1);color:var(--red)}
+
+/* ===== CODE BLOCK ===== */
+.code-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--fm);font-size:12px;color:#7DD3FC;line-height:1.6;overflow-x:auto;margin:10px 0;position:relative}
+.code-block::before{content:attr(data-lang);position:absolute;top:8px;right:10px;font-size:10px;color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.code-kw{color:#C084FC}
+.code-str{color:#86EFAC}
+.code-cm{color:#64748B}
+.code-fn{color:#F59E0B}
+.code-num{color:#FB923C}
+
+/* ===== ANSWER CARD ===== */
+.acard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:10px;transition:all var(--t)}
+.acard.best{border-color:var(--acc);background:rgba(0,212,170,0.03)}
+.best-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:6px;font-size:11px;font-weight:800;background:rgba(0,212,170,0.1);color:var(--acc);margin-bottom:12px;font-family:var(--fm)}
+.acontent{font-size:14px;line-height:1.8;color:var(--text);margin-bottom:12px}
+.act-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--text2);background:var(--bg2);border:1px solid var(--border);transition:all var(--t);cursor:pointer;font-family:var(--fm)}
+.act-btn:hover{border-color:var(--border2);color:var(--text)}
+.act-btn.voted{color:var(--acc);border-color:var(--acc);background:var(--acc-glow2)}
+
+/* ===== RESOURCE CARD ===== */
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;transition:all var(--t);cursor:pointer}
+.rcard:hover{border-color:rgba(0,212,170,0.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+.rtype-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.rtitle{font-family:var(--fh);font-weight:700;font-size:14px;margin-bottom:5px;line-height:1.3}
+.rdesc{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.star-row{display:flex;gap:2px}
+.star-row i{font-size:11px;color:var(--amber)}
+
+/* ===== LEADERBOARD ===== */
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r-sm);transition:background var(--t);margin-bottom:4px;cursor:pointer}
+.lb-row:hover{background:var(--bg2)}
+.rank-n{width:30px;text-align:center;font-family:var(--fh);font-size:17px;font-weight:800;flex-shrink:0}
+.r1{color:var(--amber)}.r2{color:#C0C0C0}.r3{color:#CD7F32}.ro{color:var(--text3);font-size:14px}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:700;font-size:14px}
+.lb-pts{font-family:var(--fh);font-size:18px;font-weight:800;color:var(--acc)}
+.xbadge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--fm)}
+.xb-acc{background:rgba(0,212,170,0.12);color:var(--acc);border:1px solid rgba(0,212,170,0.2)}
+.xb-blue{background:rgba(59,130,246,0.12);color:var(--blue);border:1px solid rgba(59,130,246,0.2)}
+.xb-violet{background:rgba(139,92,246,0.12);color:var(--violet);border:1px solid rgba(139,92,246,0.2)}
+.xb-amber{background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.2)}
+.xb-pink{background:rgba(236,72,153,0.12);color:var(--pink);border:1px solid rgba(236,72,153,0.2)}
+
+/* ===== CHAT ===== */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - var(--topbar-h) - 48px)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:2px}
+.cmsg{display:flex;gap:9px;padding:3px 0}
+.cmsg.me{flex-direction:row-reverse}
+.cav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;align-self:flex-end}
+.cbubble{max-width:70%;padding:9px 13px;border-radius:13px;font-size:13px;line-height:1.5;position:relative}
+.cbubble .cname{font-size:10px;font-weight:700;margin-bottom:3px;color:var(--text3);font-family:var(--fm)}
+.cbubble .ctime{font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--fm)}
+.cmsg:not(.me) .cbubble{background:var(--card2);border-radius:4px 13px 13px 13px}
+.cmsg.me .cbubble{background:linear-gradient(135deg,var(--acc),#0099FF);color:#000;border-radius:13px 4px 13px 13px}
+.cmsg.me .cbubble .ctime{color:rgba(0,0,0,0.5)}
+.chat-in-area{padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.chat-input{flex:1;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;color:var(--text);font-size:13px;transition:border-color var(--t);resize:none;max-height:100px}
+.chat-input:focus{border-color:var(--acc)}
+.chat-input::placeholder{color:var(--text3)}
+.csend{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#0099FF);color:#000;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all var(--t);flex-shrink:0}
+.csend:hover{transform:scale(1.05)}
+
+/* ===== NOTIFICATIONS ===== */
+.notif{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:var(--r-sm);cursor:pointer;transition:background var(--t);margin-bottom:3px}
+.notif:hover{background:var(--card2)}
+.notif.unread{background:rgba(0,212,170,0.04);border-left:2px solid var(--acc);padding-left:14px}
+.nicon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ncontent{flex:1;min-width:0}
+.ntext{font-size:13px;line-height:1.5}
+.ntext strong{font-weight:700}
+.ntime{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--fm)}
+.undot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex-shrink:0;margin-top:5px;box-shadow:0 0 6px var(--acc)}
+
+/* ===== MODAL ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;animation:mIn 0.3s ease;box-shadow:var(--shadow),0 0 0 1px rgba(0,212,170,0.1)}
+@keyframes mIn{from{opacity:0;scale:0.95}to{opacity:1;scale:1}}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.mtitle{font-family:var(--fh);font-size:18px;font-weight:800;letter-spacing:-0.3px}
+.mclose{width:30px;height:30px;border-radius:8px;background:var(--bg2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all var(--t);cursor:pointer}
+.mclose:hover{background:var(--card2);color:var(--text)}
+
+/* ===== TOAST ===== */
+.toast-box{position:fixed;bottom:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:7px}
+.toast{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;
+  min-width:260px;max-width:380px;box-shadow:var(--shadow);animation:tIn 0.3s ease;border:1px solid transparent}
+@keyframes tIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast.ok{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.25);color:var(--green)}
+.toast.err{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.25);color:var(--red)}
+.toast.info{background:rgba(0,212,170,0.1);border-color:rgba(0,212,170,0.2);color:var(--acc)}
+.toast.warn{background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.25);color:var(--amber)}
+
+/* ===== GROUP CARD ===== */
+.gcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;cursor:pointer;transition:all var(--t)}
+.gcard:hover{border-color:rgba(0,212,170,0.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.4),0 0 0 1px rgba(0,212,170,0.1)}
+.gcname{font-family:var(--fh);font-size:16px;font-weight:800;letter-spacing:-0.3px}
+.gccode{font-size:11px;color:var(--text3);font-family:var(--fm);background:var(--bg2);padding:2px 7px;border-radius:4px;margin-top:2px;display:inline-block}
+.gc-desc{font-size:12px;color:var(--text2);line-height:1.5;margin:10px 0 12px}
+.av-group{display:flex}
+.av-group .uav{margin-left:-7px;border:2px solid var(--card)}
+.av-group .uav:first-child{margin-left:0}
+
+/* ===== PROFILE HERO ===== */
+.phero{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;display:flex;align-items:center;gap:22px;margin-bottom:22px;position:relative;overflow:hidden}
+.phero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,var(--acc-glow),transparent);pointer-events:none}
+.phero::after{content:'';position:absolute;bottom:-60px;left:40%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--blue-glow),transparent);pointer-events:none}
+
+/* ===== SKILL METER ===== */
+.skill-bar{margin-bottom:12px}
+.skill-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:12px}
+.skill-name{font-weight:600;color:var(--text2)}
+.skill-pct{font-weight:700;color:var(--acc);font-family:var(--fm)}
+
+/* ===== ML PROJECT TRACKER ===== */
+.proj-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;transition:all var(--t);margin-bottom:8px}
+.proj-card:hover{border-color:var(--border2)}
+.proj-status{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:800;font-family:var(--fm)}
+.ps-prog{background:rgba(59,130,246,0.12);color:var(--blue)}
+.ps-done{background:rgba(34,197,94,0.12);color:var(--green)}
+.ps-hold{background:rgba(245,158,11,0.12);color:var(--amber)}
+.ps-idea{background:rgba(139,92,246,0.12);color:var(--violet)}
+
+/* ===== ROADMAP ===== */
+.rm-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rm-item:last-child{border-bottom:none}
+.rm-dot{width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.rm-done{background:var(--acc);color:#000}
+.rm-cur{background:var(--blue);color:#fff}
+.rm-todo{background:var(--border);color:var(--text3)}
+.rm-text{flex:1;font-size:13px;font-weight:500}
+.rm-done-text{color:var(--text2)}
+
+/* ===== POMODORO ===== */
+.pomo-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
+.pomo-ring{width:110px;height:110px;border-radius:50%;margin:14px auto;border:5px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;transition:all 0.3s}
+.pomo-ring.run{border-color:var(--acc);box-shadow:0 0 20px var(--acc-glow),inset 0 0 20px rgba(0,212,170,0.05);animation:pomoPls 2s infinite}
+@keyframes pomoPls{0%,100%{box-shadow:0 0 20px var(--acc-glow)}50%{box-shadow:0 0 35px var(--acc-glow)}}
+.pomo-t{font-family:var(--fh);font-size:26px;font-weight:800;letter-spacing:-1px}
+.pomo-l{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--fm);text-transform:uppercase;letter-spacing:1px}
+.pomo-acts{display:flex;gap:7px;justify-content:center;margin-top:12px}
+.pbtn{padding:7px 15px;border-radius:8px;font-size:12px;font-weight:700;transition:all var(--t);font-family:var(--fm)}
+.pbtn.start{background:var(--acc);color:#000}
+.pbtn.stop{background:var(--bg2);border:1px solid var(--border);color:var(--text2)}
+
+/* ===== AI TIP ===== */
+.ai-tip{background:linear-gradient(135deg,rgba(0,212,170,0.06),rgba(59,130,246,0.06));border:1px solid rgba(0,212,170,0.2);border-radius:var(--r);padding:16px;position:relative;overflow:hidden}
+.ai-tip::before{content:'🤖';position:absolute;right:14px;top:10px;font-size:28px;opacity:0.2}
+.ai-tip-badge{display:inline-flex;align-items:center;gap:5px;background:var(--acc);color:#000;padding:3px 10px;border-radius:4px;font-size:10px;font-weight:800;font-family:var(--fm);margin-bottom:8px}
+
+/* ===== STREAK ===== */
+.streak-row{display:flex;align-items:center;gap:6px}
+.sday{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--fm)}
+.sday.done{background:linear-gradient(135deg,var(--acc),#0099FF);color:#000}
+.sday.today{background:var(--amber);color:#fff}
+.sday.miss{background:var(--bg2);color:var(--text3);border:1px solid var(--border)}
+
+/* ===== TRENDING ===== */
+.tr-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.tr-item:last-child{border-bottom:none}
+.tr-num{font-family:var(--fh);font-size:18px;font-weight:800;color:var(--border2);min-width:26px}
+.tr-title{font-size:13px;font-weight:600;cursor:pointer;transition:color var(--t)}
+.tr-title:hover{color:var(--acc)}
+.tr-meta{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--fm)}
+
+/* ===== QUICK REF ===== */
+.qref-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.qref-row:last-child{border-bottom:none}
+.qref-name{font-weight:600;color:var(--text2)}
+.qref-val{font-family:var(--fm);font-size:12px;color:var(--acc)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){.gcol{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  :root{--sidebar-w:248px}
+  .sidebar{position:fixed;left:-248px;top:0;height:100vh;z-index:200;transition:left 0.3s ease}
+  .sidebar.open{left:0}
+  .sb-overlay.open{display:block}
+  .tb-ham{display:flex!important}
+  .tb-search{max-width:180px}
+  .content{padding:14px}
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr}
+  .ga2{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .phero{flex-direction:column;text-align:center}
+  .cbubble{max-width:88%}
+}
+@media(max-width:480px){.tb-search{display:none}.scard{padding:14px}}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH PAGE ===== -->
+<div id="auth-page">
+  <div class="auth-orb o1"></div>
+  <div class="auth-orb o2"></div>
+  <div class="auth-wrap">
+    <div class="logo-row">
+      <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+      <div>
+        <div class="logo-text">Neural<em>Peer</em></div>
+        <div class="logo-sub">CSE · AIML Student Hub</div>
+      </div>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="swTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="swTab('signup')">Create Account</div>
+    </div>
+    <!-- LOGIN -->
+    <div id="auth-login">
+      <div class="auth-title">Welcome back 👋</div>
+      <div class="auth-sub">Sign in to your AIML student account</div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="le" placeholder="hansika@college.edu"></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="lp" placeholder="••••••••"></div>
+      <button class="btn btn-acc btn-w" style="margin-top:10px" onclick="doLogin()"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</button>
+      <div class="or">or try demo</div>
+      <button class="btn btn-sec btn-w" onclick="demoLogin()"><i class="fa-solid fa-user"></i> Sign in as Hansika (Demo)</button>
+    </div>
+    <!-- SIGNUP -->
+    <div id="auth-signup" style="display:none">
+      <div class="auth-title">Join NeuralPeer ✨</div>
+      <div class="auth-sub">Create your free CSE AIML student account</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">First Name</label><input class="fi" id="sfn" placeholder="Hansika"></div>
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" id="sln" placeholder="Reddy"></div>
+      </div>
+      <div class="fg"><label class="fl">College Email</label><input class="fi" type="email" id="se" placeholder="you@college.edu"></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="sp" placeholder="Min 6 characters"></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Branch</label>
+          <select class="fs" id="sl">
+            <option>CSE – AIML</option><option>CSE – Data Science</option><option>CSE – Core</option><option>IT</option><option>ECE</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Year</label>
+          <select class="fs" id="sy"><option>1st Year</option><option>2nd Year</option><option selected>3rd Year</option><option>4th Year</option></select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">AIML Topics of Interest</label>
+        <div class="chip-wrap" id="signup-chips">
+          <div class="chip" data-s="Machine Learning">Machine Learning</div>
+          <div class="chip" data-s="Deep Learning">Deep Learning</div>
+          <div class="chip" data-s="Python">Python</div>
+          <div class="chip" data-s="DSA">DSA</div>
+          <div class="chip" data-s="NLP">NLP</div>
+          <div class="chip" data-s="Computer Vision">Computer Vision</div>
+          <div class="chip" data-s="Statistics">Statistics</div>
+          <div class="chip" data-s="Neural Networks">Neural Networks</div>
+        </div>
+      </div>
+      <button class="btn btn-acc btn-w" style="margin-top:14px" onclick="doSignup()"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div id="app">
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSB()"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon"><i class="fa-solid fa-brain"></i></div>
+      <div>
+        <div class="sb-logo-text">Neural<em>Peer</em></div>
+        <div style="font-size:9px;color:var(--text3);font-family:var(--fm);letter-spacing:1px">CSE AIML HUB</div>
+      </div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-label">Main</div>
+      <div class="nav-item active" onclick="nav('dashboard')" data-p="dashboard"><span class="ni"><i class="fa-solid fa-house"></i></span>Dashboard</div>
+      <div class="nav-item" onclick="nav('explore')" data-p="explore"><span class="ni"><i class="fa-solid fa-compass"></i></span>Explore</div>
+      <div class="nav-item" onclick="nav('questions')" data-p="questions"><span class="ni"><i class="fa-solid fa-circle-question"></i></span>Doubts<span class="nb" id="unans-badge" style="display:none">!</span></div>
+      <div class="nav-item" onclick="nav('resources')" data-p="resources"><span class="ni"><i class="fa-solid fa-folder-open"></i></span>Resources</div>
+      <div class="nav-item" onclick="nav('leaderboard')" data-p="leaderboard"><span class="ni"><i class="fa-solid fa-trophy"></i></span>Leaderboard</div>
+      <div class="nav-item" onclick="nav('roadmap')" data-p="roadmap"><span class="ni"><i class="fa-solid fa-map"></i></span>AIML Roadmap</div>
+      <div class="nav-item" onclick="nav('projects')" data-p="projects"><span class="ni"><i class="fa-solid fa-flask"></i></span>ML Projects</div>
+      <div class="nav-item" onclick="nav('interview')" data-p="interview"><span class="ni"><i class="fa-solid fa-briefcase"></i></span>Interview Prep</div>
+    </div>
+    <div class="sb-sec" style="flex:1;overflow-y:auto">
+      <div class="sb-label" style="display:flex;align-items:center;justify-content:space-between">Study Groups<button class="btn btn-ghost" style="padding:1px 7px;font-size:16px" onclick="openCreateGrp()">+</button></div>
+      <div id="sb-groups"></div>
+    </div>
+    <div class="sb-bottom">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:3px 8px 10px">
+        <span style="font-size:11px;color:var(--text3);font-family:var(--fm)">DARK MODE</span>
+        <div class="theme-toggle" onclick="toggleTheme()"><div class="theme-dot"></div></div>
+      </div>
+      <div class="user-pill" onclick="nav('profile')">
+        <div class="uav" id="sb-av" style="width:32px;height:32px;font-size:12px;background:var(--acc)"></div>
+        <div style="flex:1;min-width:0">
+          <div class="uname" id="sb-name"></div>
+          <div class="ulvl" id="sb-lvl"></div>
+        </div>
+        <div class="online-dot"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <div class="topbar">
+      <button class="tb-ham" id="tb-ham" onclick="toggleSB()"><i class="fa-solid fa-bars"></i></button>
+      <div class="tb-title" id="tb-title">Dashboard</div>
+      <div class="tb-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search doubts, resources, topics…" id="gsearch" oninput="doSearch(event)">
+      </div>
+      <div class="tb-acts">
+        <button class="tb-btn" onclick="nav('notifications')" title="Notifications">
+          <i class="fa-solid fa-bell"></i><div class="dot" id="ndot" style="display:none"></div>
+        </button>
+        <button class="tb-btn" onclick="openAskQ()" title="Ask Question"><i class="fa-solid fa-plus"></i></button>
+        <button class="tb-btn" onclick="nav('profile')" title="Profile"><i class="fa-solid fa-circle-user"></i></button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg" onclick="closeMod(event)">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-box" id="toast-box"></div>
+
+<script>
+// =============================================
+// CONSTANTS & CONFIG
+// =============================================
+const LEVELS=[{min:0,name:'BOOT',color:'#4D6680'},{min:100,name:'TRAINEE',color:'#22C55E'},{min:300,name:'CODER',color:'#06B6D4'},{min:600,name:'ML_DEV',color:'#3B82F6'},{min:1000,name:'AI_ENG',color:'#8B5CF6'},{min:2000,name:'NEURAL',color:'#EC4899'},{min:5000,name:'LEGEND',color:'#00D4AA'}];
+const AVCOLS=['#00D4AA','#3B82F6','#8B5CF6','#EC4899','#F59E0B','#22C55E','#06B6D4','#F97316'];
+const TCLS={'Machine Learning':'t-ml','Deep Learning':'t-dl','Python':'t-py','DSA':'t-dsa','NLP':'t-nlp','Computer Vision':'t-cv','Statistics':'t-stat','Neural Networks':'t-nn','default':'t-def'};
+
+const AI_TIPS=[
+  "Overfitting occurs when your model memorizes training data instead of learning patterns. Use dropout, regularization, or more data to fix it.",
+  "The 'kernel trick' in SVMs maps data to higher dimensions implicitly — never actually computing the transformation. Magic math! 🧮",
+  "Batch Normalization normalizes layer inputs per mini-batch, reducing internal covariate shift and allowing higher learning rates.",
+  "Attention mechanism in Transformers lets each token 'attend' to all others simultaneously — that's why they parallelize so well.",
+  "A confusion matrix is your best friend for classification: TP, TN, FP, FN give you precision, recall, and F1 in one shot.",
+  "Gradient descent with momentum uses an exponential moving average of past gradients — it 'remembers' direction to speed up learning.",
+  "Random forests reduce variance by averaging many high-variance, low-bias decision trees trained on bootstrap samples.",
+  "The Universal Approximation Theorem says a neural network with one hidden layer can approximate any continuous function — given enough neurons!"
+];
+
+let APP={user:null,page:'dashboard',grp:null,qid:null,data:null,pomoTime:25*60,pomoRun:false,pomoMode:'focus',pomoInt:null,tipIdx:0};
+
+// =============================================
+// DATA
+// =============================================
+function save(){localStorage.setItem('np_data',JSON.stringify(APP.data))}
+function load(){const d=localStorage.getItem('np_data');if(d){APP.data=JSON.parse(d);return true}return false}
+function saveU(u){localStorage.setItem('np_user',JSON.stringify(u))}
+function loadU(){const u=localStorage.getItem('np_user');return u?JSON.parse(u):null}
+function gid(){return Math.random().toString(36).substr(2,9)}
+function ago(ts){const d=(Date.now()-ts)/1000;if(d<60)return 'just now';if(d<3600)return Math.floor(d/60)+'m ago';if(d<86400)return Math.floor(d/3600)+'h ago';return Math.floor(d/86400)+'d ago'}
+function lvl(pts){let l=LEVELS[0];for(const x of LEVELS)if(pts>=x.min)l=x;return l}
+function nlvl(pts){for(let i=0;i<LEVELS.length;i++)if(LEVELS[i].min>pts)return{level:LEVELS[i],prev:LEVELS[i-1]};return null}
+function lprog(pts){const nl=nlvl(pts);if(!nl)return 100;const r=nl.level.min-nl.prev.min,d=pts-nl.prev.min;return Math.round(d/r*100)}
+function uby(id){return APP.data.users.find(u=>u.id===id)}
+function gby(id){return APP.data.groups.find(g=>g.id===id)}
+function qby(id){return APP.data.questions.find(q=>q.id===id)}
+function ini(name){return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function avcol(id){return AVCOLS[id.charCodeAt(0)%AVCOLS.length]}
+function tcls(s){return TCLS[s]||TCLS.default}
+function addPts(user,pts){const u=APP.data.users.find(x=>x.id===user.id);if(u){u.points+=pts;APP.user.points=u.points;saveU(APP.user)}save()}
+function addPtsById(uid,pts){const u=APP.data.users.find(x=>x.id===uid);if(u)u.points+=pts;save()}
+function addNotif(toUid,type,tid,text){APP.data.notifications.push({id:gid(),type,userId:APP.user.id,targetId:tid,text,ts:Date.now(),read:false})}
+
+// =============================================
+// SEED
+// =============================================
+function seed(){
+  const now=Date.now();
+  const users=[
+    {id:'u1',name:'Hansika Reddy',email:'hansika@college.edu',password:'demo',branch:'CSE – AIML',year:'3rd Year',subjects:['Machine Learning','Deep Learning','Python','NLP'],points:1840,badges:['ML Pioneer','Top Contributor','Fast Debugger'],streak:9,joined:now-40*86400000,avatarColor:'#00D4AA'},
+    {id:'u2',name:'Arjun Sharma',email:'arjun@college.edu',password:'demo',branch:'CSE – AIML',year:'3rd Year',subjects:['DSA','Computer Vision','Deep Learning'],points:2340,badges:['DSA Master','Code Wizard','Legend'],streak:22,joined:now-80*86400000,avatarColor:'#3B82F6'},
+    {id:'u3',name:'Priya Patel',email:'priya@college.edu',password:'demo',branch:'CSE – Data Science',year:'2nd Year',subjects:['Statistics','Machine Learning','Python'],points:1220,badges:['Stats Queen','Resource Star'],streak:7,joined:now-50*86400000,avatarColor:'#EC4899'},
+    {id:'u4',name:'Rohan Verma',email:'rohan@college.edu',password:'demo',branch:'CSE – AIML',year:'4th Year',subjects:['Neural Networks','NLP','Computer Vision'],points:3100,badges:['Neural Guru','Research Scholar','Legend'],streak:30,joined:now-120*86400000,avatarColor:'#8B5CF6'},
+    {id:'u5',name:'Sneha Kumar',email:'sneha@college.edu',password:'demo',branch:'CSE – Core',year:'3rd Year',subjects:['DSA','Python','Statistics'],points:780,badges:['Rising Star','Quick Solver'],streak:4,joined:now-20*86400000,avatarColor:'#F59E0B'},
+    {id:'u6',name:'Karan Singh',email:'karan@college.edu',password:'demo',branch:'CSE – AIML',year:'2nd Year',subjects:['Machine Learning','Python'],points:560,badges:['Newcomer Star'],streak:3,joined:now-12*86400000,avatarColor:'#22C55E'}
+  ];
+
+  const groups=[
+    {id:'g1',name:'ML Study Circle',code:'ML42',description:'Everything ML — algorithms, math intuition, paper discussions, and project help.',subject:'Machine Learning',members:['u1','u2','u3','u4'],createdBy:'u4',createdAt:now-30*86400000,emoji:'🧠',color:'#00D4AA'},
+    {id:'g2',name:'DSA Crunch',code:'DSA99',description:'Daily DSA problems, contest prep, LeetCode grind, and system design for placements.',subject:'DSA',members:['u1','u2','u5'],createdBy:'u2',createdAt:now-25*86400000,emoji:'⚡',color:'#3B82F6'},
+    {id:'g3',name:'Deep Learning Lab',code:'DL77',description:'CNNs, RNNs, Transformers, paper implementations, and GPU debugging sessions.',subject:'Deep Learning',members:['u1','u4','u6'],createdBy:'u4',createdAt:now-18*86400000,emoji:'🔬',color:'#8B5CF6'},
+    {id:'g4',name:'NLP & Transformers',code:'NLP55',description:'BERT, GPT, attention mechanisms, tokenization, and NLP project collaboration.',subject:'NLP',members:['u1','u3','u4'],createdBy:'u1',createdAt:now-10*86400000,emoji:'📝',color:'#EC4899'},
+    {id:'g5',name:'Python Warriors',code:'PY88',description:'Python mastery — OOP, libraries, automation, and clean code practices.',subject:'Python',members:['u3','u5','u6'],createdBy:'u3',createdAt:now-8*86400000,emoji:'🐍',color:'#F59E0B'}
+  ];
+
+  const questions=[
+    {id:'q1',title:'Why does backpropagation use chain rule? Intuitive explanation?',desc:'I understand the math but can someone explain WHY chain rule works for neural networks intuitively? I always confuse myself about the gradient flow direction.',tags:['Deep Learning','Neural Networks'],authorId:'u6',groupId:'g3',votes:{up:['u1','u2','u4'],down:[]},answers:['a1','a2'],views:234,createdAt:now-3*86400000,solved:true,hasCode:false},
+    {id:'q2',title:'Difference between L1 and L2 regularization — when to use which?',desc:'Both prevent overfitting but I cannot decide which to use in practice. Does L1 really produce sparse weights? My experiments show mixed results.',tags:['Machine Learning','Statistics'],authorId:'u3',groupId:'g1',votes:{up:['u1','u4'],down:[]},answers:['a3'],views:156,createdAt:now-2*86400000,solved:false,hasCode:true},
+    {id:'q3',title:'How does the attention mechanism compute Q, K, V matrices?',desc:'I have read "Attention is All You Need" but still don\'t understand how the query, key, value matrices are computed and what they represent semantically.',tags:['NLP','Deep Learning'],authorId:'u1',groupId:'g4',votes:{up:['u2','u3','u4'],down:[]},answers:['a4','a5'],views:312,createdAt:now-1*86400000,solved:true,hasCode:false},
+    {id:'q4',title:'My CNN training loss is decreasing but validation loss is increasing. How to fix?',desc:'I am training ResNet-18 on CIFAR-10. After epoch 10, training loss keeps going down but validation loss goes up. Batch size 32, lr=0.001, no augmentation.',tags:['Deep Learning','Computer Vision'],authorId:'u5',groupId:'g3',votes:{up:['u1','u2','u3','u4'],down:[]},answers:[],views:89,createdAt:now-4*3600000,solved:false,hasCode:true},
+    {id:'q5',title:'Big O of building a heap — why O(n) not O(n log n)?',desc:'Inserting n elements one by one is O(n log n) but heapify is O(n). How? Shouldn\'t building require n insertions?',tags:['DSA'],authorId:'u1',groupId:'g2',votes:{up:['u2','u5'],down:[]},answers:['a6'],views:178,createdAt:now-5*3600000,solved:true,hasCode:false},
+    {id:'q6',title:'Gradient vanishing in RNNs — how does LSTM solve it exactly?',desc:'I know LSTMs have gates but I don\'t understand how the cell state prevents gradients from vanishing. Can someone explain the math?',tags:['Deep Learning','NLP','Neural Networks'],authorId:'u3',groupId:'g3',votes:{up:['u1','u4'],down:['u6']},answers:['a7'],views:142,createdAt:now-6*86400000,solved:false,hasCode:false},
+    {id:'q7',title:'What is the difference between precision and recall? When does each matter?',desc:'I keep confusing precision and recall in my ML evaluation. Can someone give real-world examples where you prioritize one over the other?',tags:['Machine Learning','Statistics'],authorId:'u6',groupId:'g1',votes:{up:['u1','u3'],down:[]},answers:['a8','a9'],views:201,createdAt:now-45*60000,solved:true,hasCode:false},
+    {id:'q8',title:'How to implement K-means from scratch in NumPy?',desc:'I want to implement K-means without sklearn for better understanding. I have the algorithm idea but confused about centroid initialization and convergence check.',tags:['Machine Learning','Python'],authorId:'u6',groupId:'g1',votes:{up:['u1','u2','u4'],down:[]},answers:[],views:67,createdAt:now-2*3600000,solved:false,hasCode:true}
+  ];
+
+  const answers=[
+    {id:'a1',qid:'q1',authorId:'u4',content:'Think of chain rule as following the path of influence. If x affects y, and y affects z, then how much does x affect z? It\'s the product of individual influences. In a neural network: loss depends on last layer outputs, which depend on previous layer, and so on. Chain rule lets us efficiently compute "how much does this weight affect the final loss" by multiplying the gradient at each step. The KEY insight: we reuse intermediate gradients computed during backward pass — that\'s why backprop is O(n), not O(n²).',votes:{up:['u1','u2','u3','u5','u6'],down:[]},createdAt:now-2.5*86400000,isBest:true},
+    {id:'a2',qid:'q1',authorId:'u2',content:'Great analogy: imagine water flowing through pipes. Gradient flow is like water pressure. Chain rule tells you how much pressure at input = product of all pressure ratios along the path. Each layer multiplies the upstream gradient by its local gradient (derivative of activation). This is also WHY vanishing/exploding gradients happen — multiply many small or large numbers and the product becomes 0 or ∞.',votes:{up:['u1','u4'],down:[]},createdAt:now-2*86400000,isBest:false},
+    {id:'a3',qid:'q2',authorId:'u4',content:'L1 adds |w| penalty → gradient is constant sign → drives weights to EXACTLY zero (sparse). L2 adds w² penalty → gradient is proportional to w → drives weights toward zero but rarely exactly zero. Use L1 when: feature selection matters, you suspect many features are irrelevant. Use L2 when: all features matter somewhat, more numerically stable (closed form solution exists). For neural nets, L2 (weight decay) is almost always preferred. Try dropout + L2 combo for deep nets.',votes:{up:['u1','u3'],down:[]},createdAt:now-1.5*86400000,isBest:false},
+    {id:'a4',qid:'q3',authorId:'u4',content:'Q, K, V are just three different linear projections of the same input! Semantically: Query = "what am I looking for?", Key = "what do I contain?", Value = "what do I return?". For each token, we compute similarity(Q, K) using scaled dot product. Then softmax gives attention weights (how much to attend to each position). Finally multiply weights by V to get output. The scaling by √d_k prevents softmax saturation from large dot products. All three are learned weight matrices — that\'s the beauty, the model learns what to "ask" and "look for".',votes:{up:['u1','u2','u3'],down:[]},createdAt:now-22*3600000,isBest:true},
+    {id:'a5',qid:'q3',authorId:'u2',content:'Simple NumPy pseudocode: Q=X@Wq, K=X@Wk, V=X@Wv. scores=Q@K.T / sqrt(d_k). weights=softmax(scores). output=weights@V. That\'s literally all of attention! Multi-head attention just runs this h times in parallel with different projections and concatenates results.',votes:{up:['u1','u4'],down:[]},createdAt:now-20*3600000,isBest:false},
+    {id:'a6',qid:'q5',authorId:'u2',content:'Key insight: not all elements need to "bubble down" the full height of the tree! Bottom half of heap (leaves) need 0 swaps. Nodes at height 1 need at most 1 swap. Height 2 nodes → 2 swaps, etc. Total work = Σ (nodes at height h) × h = Σ n/2^(h+1) × h. This series converges to 2n, giving O(n). Intuitively: most nodes are near the bottom and cost little. One-by-one insertion starts each element at bottom and bubbles UP (worst case), that\'s why it\'s O(n log n).',votes:{up:['u1','u5'],down:[]},createdAt:now-4.5*3600000,isBest:true},
+    {id:'a7',qid:'q6',authorId:'u4',content:'LSTM cell state is the key. It flows through time with only element-wise multiplication and addition — no matrix multiply! Gradient through this path: ∂C_t/∂C_{t-1} = f_t (forget gate). Since f_t ∈ (0,1), gradients don\'t vanish as fast. More importantly, the LSTM can LEARN to keep f_t close to 1 (remember) or 0 (forget), giving it adaptive gradient highways. Compare to vanilla RNN where gradient = product of tanh_derivatives × weight matrices — this product of small numbers → 0 quickly.',votes:{up:['u1','u3'],down:[]},createdAt:now-5*86400000,isBest:false},
+    {id:'a8',qid:'q7',authorId:'u1',content:'Precision = TP/(TP+FP) → "Of things I called positive, how many actually were?" Recall = TP/(TP+FN) → "Of all actual positives, how many did I catch?" Cancer detection: HIGH RECALL matters — missing real cancer (FN) is catastrophic. Spam filter: HIGH PRECISION matters — marking real email as spam (FP) is very annoying. F1 score = harmonic mean when both matter equally. Rule of thumb: if false negatives are costly → recall. If false positives are costly → precision.',votes:{up:['u2','u3','u4','u6'],down:[]},createdAt:now-40*60000,isBest:true},
+    {id:'a9',qid:'q7',authorId:'u3',content:'Medical analogy: 1000 patients, 100 have disease. Model says 200 have disease (80 correct, 120 wrong). Precision=80/200=40%, Recall=80/100=80%. This model has great recall (catches 80% of sick people) but poor precision (too many false alarms). Which is better depends entirely on cost of each error type!',votes:{up:['u1','u4'],down:[]},createdAt:now-35*60000,isBest:false}
+  ];
+
+  const resources=[
+    {id:'r1',title:'Andrew Ng ML Cheat Sheet',desc:'Comprehensive notes covering all topics from CS229 — math, algorithms, and implementation tips.',type:'notes',subject:'Machine Learning',authorId:'u4',groupId:'g1',rating:[5,5,5,4,5],ratingUsers:['u1','u2','u3','u5'],createdAt:now-7*86400000,url:'#',downloads:312},
+    {id:'r2',title:'Transformers Explained Visually',desc:'Step-by-step visual guide to attention mechanism, positional encoding, and full transformer architecture.',type:'link',subject:'NLP',authorId:'u1',groupId:'g4',rating:[5,5,4,5],ratingUsers:['u2','u4'],createdAt:now-3*86400000,url:'https://jalammar.github.io',downloads:287},
+    {id:'r3',title:'DSA Top 150 LeetCode Sheet',desc:'Curated list of 150 must-solve LeetCode problems by topic with difficulty levels and patterns.',type:'pdf',subject:'DSA',authorId:'u2',groupId:'g2',rating:[5,5,5,5],ratingUsers:['u1','u5'],createdAt:now-10*86400000,url:'#',downloads:456},
+    {id:'r4',title:'Python NumPy & Pandas Quick Ref',desc:'Essential NumPy and Pandas operations for ML — array ops, broadcasting, groupby, and more.',type:'notes',subject:'Python',authorId:'u3',groupId:'g1',rating:[4,5,4],ratingUsers:['u1','u6'],createdAt:now-5*86400000,url:'#',downloads:198},
+    {id:'r5',title:'CNN Architecture Comparison Guide',desc:'VGG, ResNet, Inception, EfficientNet — when to use which, parameter counts, and benchmark scores.',type:'pdf',subject:'Computer Vision',authorId:'u4',groupId:'g3',rating:[5,5,5],ratingUsers:['u1','u2'],createdAt:now-2*86400000,url:'#',downloads:167},
+    {id:'r6',title:'Statistics for ML — Complete Notes',desc:'Probability theory, distributions, hypothesis testing, MLE, MAP estimation — everything you need.',type:'pdf',subject:'Statistics',authorId:'u3',groupId:'g1',rating:[5,4,5,5],ratingUsers:['u1','u4'],createdAt:now-12*86400000,url:'#',downloads:223}
+  ];
+
+  const messages={
+    g1:[{id:'m1',authorId:'u4',content:'Everyone read the new paper on Mamba (State Space Models)? It might replace Transformers for long sequences!',ts:now-3*3600000},{id:'m2',authorId:'u1',content:'Yes! The selective scan mechanism is 🤯 — O(n) instead of O(n²) attention',ts:now-2.5*3600000},{id:'m3',authorId:'u3',content:'Can someone share implementation notes? I get the concept but coding it is another story 😅',ts:now-2*3600000},{id:'m4',authorId:'u2',content:'@Priya Patel I have a NumPy implementation, sharing to resources now!',ts:now-1.5*3600000},{id:'m5',authorId:'u1',content:'This group is the best thing to happen to my AIML prep 🙌',ts:now-3600000}],
+    g2:[{id:'m6',authorId:'u2',content:'Today\'s problem: LeetCode 76 — Minimum Window Substring. Sliding window approach. Try it first!',ts:now-4*3600000},{id:'m7',authorId:'u1',content:'Got it in O(n)! Key insight: use two pointers with frequency map. Should I post the solution?',ts:now-3.5*3600000},{id:'m8',authorId:'u5',content:'Please do! I\'ve been stuck on substring problems all week',ts:now-3*3600000},{id:'m9',authorId:'u2',content:'Wait 30 mins — let everyone attempt first 😄',ts:now-2.5*3600000}],
+    g3:[{id:'m10',authorId:'u4',content:'Anyone else getting CUDA out of memory? Training ViT on ImageNet with batch size 64',ts:now-5*3600000},{id:'m11',authorId:'u1',content:'Use gradient accumulation! Set batch=16, accumulate_grad_batches=4. Same effective batch size, 4x less memory',ts:now-4.5*3600000},{id:'m12',authorId:'u6',content:'Hansika to the rescue as always 😄 what would we do without you',ts:now-4*3600000},{id:'m13',authorId:'u4',content:'Also try mixed precision training — torch.cuda.amp.autocast() — cuts memory almost in half',ts:now-3.5*3600000}],
+    g4:[{id:'m14',authorId:'u1',content:'Just finished fine-tuning BERT on our college dataset! 94.2% accuracy 🎉',ts:now-2*3600000},{id:'m15',authorId:'u3',content:'Amazing! What learning rate did you use? My fine-tuning always diverges',ts:now-1.5*3600000},{id:'m16',authorId:'u1',content:'2e-5 for BERT layers, 1e-3 for classifier head. Also use warmup scheduler for first 10% of steps',ts:now-1*3600000}]
+  };
+
+  const notifications=[
+    {id:'n1',type:'answer',userId:'u4',targetId:'q1',text:'<strong>Rohan Verma</strong> answered your question on backpropagation',ts:now-2.5*86400000,read:true},
+    {id:'n2',type:'upvote',userId:'u2',targetId:'a8',text:'<strong>Arjun Sharma</strong> upvoted your answer — +5 XP earned!',ts:now-4*3600000,read:false},
+    {id:'n3',type:'mention',userId:'u4',targetId:'g3',text:'<strong>Rohan Verma</strong> mentioned you in Deep Learning Lab',ts:now-2*3600000,read:false},
+    {id:'n4',type:'badge',userId:null,targetId:null,text:'You earned a new badge: <strong>ML Pioneer</strong>! 🏅 Keep it up!',ts:now-86400000,read:false},
+    {id:'n5',type:'answer',userId:'u4',targetId:'q3',text:'<strong>Rohan Verma</strong> answered your attention mechanism question',ts:now-22*3600000,read:false},
+    {id:'n6',type:'resource',userId:'u2',targetId:'r1',text:'<strong>Arjun Sharma</strong> rated your resource 5 stars ⭐',ts:now-4*86400000,read:true},
+    {id:'n7',type:'upvote',userId:'u3',targetId:'q3',text:'<strong>Priya Patel</strong> upvoted your question',ts:now-30*60000,read:false}
+  ];
+
+  const projects=[
+    {id:'p1',name:'Sentiment Analysis – College Reviews',desc:'Fine-tuned BERT on scraped college reviews. Classifies sentiment across 5 categories.',tech:['Python','HuggingFace','BERT','FastAPI'],status:'progress',progress:65,authorId:'u1',groupId:'g4',createdAt:now-15*86400000},
+    {id:'p2',name:'Real-time Object Detection – Campus Crowd',desc:'YOLOv8-based crowd density estimation for campus events using IP camera feed.',tech:['Python','YOLOv8','OpenCV','Flask'],status:'hold',progress:40,authorId:'u1',groupId:'g3',createdAt:now-30*86400000},
+    {id:'p3',name:'Recommendation System – Course Selector',desc:'Collaborative filtering model recommending elective courses based on student profile and ratings.',tech:['Python','Surprise','Pandas','React'],status:'done',progress:100,authorId:'u1',groupId:'g1',createdAt:now-60*86400000},
+    {id:'p4',name:'Graph Neural Network – Social Network Analysis',desc:'GNN for predicting connections and community detection in college social network dataset.',tech:['Python','PyTorch','DGL'],status:'idea',progress:10,authorId:'u1',groupId:'g1',createdAt:now-5*86400000}
+  ];
+
+  const roadmap=[
+    {id:'rm1',topic:'Python Fundamentals',done:true,category:'Foundation'},
+    {id:'rm2',topic:'NumPy, Pandas, Matplotlib',done:true,category:'Foundation'},
+    {id:'rm3',topic:'Statistics & Probability',done:true,category:'Foundation'},
+    {id:'rm4',topic:'Linear Algebra for ML',done:true,category:'Foundation'},
+    {id:'rm5',topic:'Classical ML — Regression, Classification',done:true,category:'Core ML'},
+    {id:'rm6',topic:'Decision Trees, SVMs, Ensembles',done:true,category:'Core ML'},
+    {id:'rm7',topic:'Unsupervised — K-Means, PCA, DBSCAN',done:true,category:'Core ML'},
+    {id:'rm8',topic:'Neural Networks — Forward & Backprop',done:true,category:'Deep Learning'},
+    {id:'rm9',topic:'CNNs & Computer Vision',done:false,category:'Deep Learning',current:true},
+    {id:'rm10',topic:'RNNs, LSTMs, GRUs',done:false,category:'Deep Learning'},
+    {id:'rm11',topic:'Transformers & Attention Mechanism',done:false,category:'NLP'},
+    {id:'rm12',topic:'NLP — BERT, GPT Fine-tuning',done:false,category:'NLP'},
+    {id:'rm13',topic:'Reinforcement Learning Basics',done:false,category:'Advanced'},
+    {id:'rm14',topic:'MLOps & Model Deployment',done:false,category:'Advanced'}
+  ];
+
+  const interview=[
+    {id:'i1',q:'What is the bias-variance tradeoff?',a:'High bias = underfitting (too simple model). High variance = overfitting (too complex). Goal: find sweet spot. Methods: cross-validation, learning curves, regularization.',topic:'ML Fundamentals',difficulty:'easy',asked:['Google','Amazon']},
+    {id:'i2',q:'Explain gradient descent variants: SGD, Mini-batch, Adam.',a:'SGD: one sample, noisy but fast. Mini-batch: compromise, most common. Adam: adaptive learning rates per parameter using first (momentum) and second (RMSProp) moment estimates.',topic:'Optimization',difficulty:'medium',asked:['Microsoft','Meta']},
+    {id:'i3',q:'How do you handle imbalanced datasets?',a:'1) Resampling: SMOTE (oversample minority) or undersampling. 2) Class weights in loss function. 3) Use F1/AUC-ROC instead of accuracy. 4) Ensemble methods. 5) Anomaly detection framing.',topic:'ML Fundamentals',difficulty:'medium',asked:['Amazon','Apple']},
+    {id:'i4',q:'What are the steps in dynamic programming?',a:'1) Identify if problem has overlapping subproblems + optimal substructure. 2) Define state. 3) Define recurrence relation. 4) Determine base case. 5) Choose top-down (memoization) or bottom-up (tabulation).',topic:'DSA',difficulty:'hard',asked:['Google','Adobe']},
+    {id:'i5',q:'Explain BERT vs GPT architecture differences.',a:'BERT: encoder-only, bidirectional attention, trained with MLM+NSP, best for understanding tasks. GPT: decoder-only, causal (left-to-right) attention, trained with CLM, best for generation. Both use Transformer blocks.',topic:'NLP',difficulty:'hard',asked:['Google','OpenAI','HuggingFace']}
+  ];
+
+  const dailyChallenge={q:'Given a dataset with high multicollinearity between features, what happens to your linear regression model and how do you fix it?',subject:'Machine Learning',pts:60,date:new Date().toDateString()};
+
+  APP.data={users,groups,questions,answers,resources,messages,notifications,projects,roadmap,interview,dailyChallenge};
+  save();
+}
+
+// =============================================
+// AUTH
+// =============================================
+function swTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+  document.getElementById('auth-login').style.display=tab==='login'?'block':'none';
+  document.getElementById('auth-signup').style.display=tab==='signup'?'block':'none';
+  document.querySelectorAll('#signup-chips .chip').forEach(c=>{c.onclick=()=>c.classList.toggle('on')});
+}
+
+function doLogin(){
+  const e=document.getElementById('le').value.trim(),p=document.getElementById('lp').value;
+  if(!e||!p){toast('Fill in all fields','err');return}
+  const u=APP.data.users.find(x=>x.email===e&&x.password===p);
+  if(!u){toast('Invalid credentials. Try demo login!','err');return}
+  loginU(u);
+}
+
+function doSignup(){
+  const fn=document.getElementById('sfn').value.trim(),ln=document.getElementById('sln').value.trim();
+  const e=document.getElementById('se').value.trim(),p=document.getElementById('sp').value;
+  const br=document.getElementById('sl').value,yr=document.getElementById('sy').value;
+  if(!fn||!ln||!e||!p){toast('Please fill all fields','err');return}
+  if(p.length<6){toast('Password min 6 chars','err');return}
+  if(APP.data.users.find(u=>u.email===e)){toast('Email already registered','err');return}
+  const subs=[...document.querySelectorAll('#signup-chips .chip.on')].map(c=>c.dataset.s);
+  const id=gid();
+  const u={id,name:`${fn} ${ln}`,email:e,password:p,branch:br,year:yr,subjects:subs.length?subs:['Machine Learning'],points:0,badges:['Newcomer'],streak:0,joined:Date.now(),avatarColor:AVCOLS[Math.floor(Math.random()*AVCOLS.length)]};
+  APP.data.users.push(u);save();loginU(u);
+}
+
+function demoLogin(){loginU(APP.data.users[0])}
+
+function loginU(u){
+  APP.user=u;saveU(u);
+  document.getElementById('auth-page').style.display='none';
+  document.getElementById('app').classList.add('on');
+  updateSB();renderSBGroups();nav('dashboard');
+  toast(`Welcome, ${u.name.split(' ')[0]}! 👋`,'info');
+  updateNDot();
+}
+
+function logout(){
+  APP.user=null;localStorage.removeItem('np_user');
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('auth-page').style.display='flex';
+  closeMod({},'force');toast('Logged out','info');
+}
+
+// =============================================
+// SIDEBAR
+// =============================================
+function updateSB(){
+  const u=APP.user;if(!u)return;
+  const av=document.getElementById('sb-av');
+  av.textContent=ini(u.name);av.style.background=u.avatarColor;
+  document.getElementById('sb-name').textContent=u.name;
+  document.getElementById('sb-lvl').textContent=lvl(u.points).name+' · '+u.points+' XP';
+}
+function renderSBGroups(){
+  const c=document.getElementById('sb-groups');
+  const mg=APP.data.groups.filter(g=>g.members.includes(APP.user.id));
+  c.innerHTML=mg.map(g=>`<div class="grp-item ${APP.grp===g.id?'active':''}" onclick="nav('group','${g.id}')" data-g="${g.id}"><div class="ga" style="background:${g.color}">${g.emoji}</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${g.name}</span></div>`).join('')+
+    `<div class="grp-item" onclick="nav('groups')" style="color:var(--text3);font-size:12px;margin-top:4px"><span class="ni" style="font-size:13px"><i class="fa-solid fa-arrow-right"></i></span>Browse all groups</div>`;
+}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sb-overlay').classList.toggle('open')}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-overlay').classList.remove('open')}
+
+// =============================================
+// NAVIGATION
+// =============================================
+function nav(page,param){
+  APP.page=page;
+  if(param){if(page==='group')APP.grp=param;if(page==='question')APP.qid=param}
+  document.querySelectorAll('.nav-item[data-p]').forEach(el=>el.classList.toggle('active',el.dataset.p===page));
+  document.querySelectorAll('.grp-item[data-g]').forEach(el=>el.classList.toggle('active',page==='group'&&el.dataset.g===param));
+  const titles={dashboard:'Dashboard',explore:'Explore',questions:'Doubts',resources:'Resources',leaderboard:'Leaderboard',profile:'My Profile',notifications:'Notifications',groups:'Study Groups',group:'Study Group',question:'Question',chat:'Group Chat',roadmap:'AIML Roadmap',projects:'ML Projects',interview:'Interview Prep'};
+  document.getElementById('tb-title').textContent=titles[page]||'NeuralPeer';
+  const c=document.getElementById('content');
+  switch(page){
+    case 'dashboard':c.innerHTML=rDashboard();break;
+    case 'explore':c.innerHTML=rExplore();break;
+    case 'questions':c.innerHTML=rQuestions();break;
+    case 'question':c.innerHTML=rQDetail(param);break;
+    case 'resources':c.innerHTML=rResources();break;
+    case 'leaderboard':c.innerHTML=rLeaderboard();break;
+    case 'profile':c.innerHTML=rProfile(param||APP.user.id);break;
+    case 'notifications':c.innerHTML=rNotifications();break;
+    case 'groups':c.innerHTML=rGroups();break;
+    case 'group':c.innerHTML=rGroupDetail(param);break;
+    case 'chat':c.innerHTML=rChat(param);break;
+    case 'roadmap':c.innerHTML=rRoadmap();break;
+    case 'projects':c.innerHTML=rProjects();break;
+    case 'interview':c.innerHTML=rInterview();break;
+    default:c.innerHTML=rDashboard();
+  }
+  closeSB();c.scrollTo(0,0);
+  // Start pomodoro if on dashboard
+  if(page==='dashboard')renderPomoDisplay();
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+function rDashboard(){
+  const u=APP.user,L=lvl(u.points),prog=lprog(u.points),nl=nlvl(u.points);
+  const mq=APP.data.questions.filter(q=>q.authorId===u.id);
+  const ma=APP.data.answers.filter(a=>a.authorId===u.id);
+  const mg=APP.data.groups.filter(g=>g.members.includes(u.id));
+  const trending=[...APP.data.questions].sort((a,b)=>b.votes.up.length+b.views-(a.votes.up.length+a.views)).slice(0,5);
+  const recent=[...APP.data.questions].sort((a,b)=>b.createdAt-a.createdAt).slice(0,3);
+  const unans=APP.data.questions.filter(q=>q.answers.length===0).length;
+  const tip=AI_TIPS[APP.tipIdx%AI_TIPS.length];
+  const days=['M','T','W','T','F','S','S'];
+  const streakHtml=`<div class="streak-row">${days.map((d,i)=>{const done=i<Math.min(u.streak,7);const today=i===(new Date().getDay()+6)%7;return`<div class="sday ${today?'today':done?'done':'miss'}" title="${d}">${d}</div>`}).join('')}</div>`;
+
+  return`<div style="display:flex;flex-direction:column;gap:20px">
+  <!-- Hero banner -->
+  <div style="background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px;position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(0,212,170,0.06),transparent),radial-gradient(ellipse at 20% 80%,rgba(59,130,246,0.05),transparent);pointer-events:none"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative">
+      <div>
+        <div style="font-size:12px;color:var(--acc);font-family:var(--fm);font-weight:700;letter-spacing:1px;margin-bottom:4px">GOOD ${greet()}</div>
+        <div style="font-family:var(--fh);font-size:26px;font-weight:800;letter-spacing:-0.5px">Hey, ${u.name.split(' ')[0]}! 🚀</div>
+        <div style="color:var(--text2);font-size:14px;margin-top:4px">Ready to push your AIML knowledge further?</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <div class="lvl-badge"><i class="fa-solid fa-microchip"></i> ${L.name}</div>
+          <span style="font-size:12px;color:var(--text2);font-family:var(--fm)"><i class="fa-solid fa-fire" style="color:var(--amber)"></i> ${u.streak}d streak</span>
+          <span style="font-size:12px;color:var(--text2);font-family:var(--fm)"><i class="fa-solid fa-bolt" style="color:var(--acc)"></i> ${u.points} XP</span>
+          <span class="tag t-ml">${u.branch}</span>
+        </div>
+      </div>
+      <div style="min-width:180px;text-align:right">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:var(--fm)">→ ${nl?nl.level.name:'MAX LEVEL'}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${prog}%"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--fm)">${u.points} / ${nl?nl.level.min:'∞'} XP · ${prog}%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="scard"><div class="sicon" style="background:rgba(0,212,170,0.1)"><i class="fa-solid fa-circle-question" style="color:var(--acc)"></i></div><div><div class="snum">${mq.length}</div><div class="slbl">Questions Asked</div></div></div>
+    <div class="scard"><div class="sicon" style="background:rgba(59,130,246,0.1)"><i class="fa-solid fa-comment" style="color:var(--blue)"></i></div><div><div class="snum">${ma.length}</div><div class="slbl">Answers Given</div></div></div>
+    <div class="scard"><div class="sicon" style="background:rgba(245,158,11,0.1)"><i class="fa-solid fa-users" style="color:var(--amber)"></i></div><div><div class="snum">${mg.length}</div><div class="slbl">Study Groups</div></div></div>
+    <div class="scard"><div class="sicon" style="background:rgba(236,72,153,0.1)"><i class="fa-solid fa-thumbs-up" style="color:var(--pink)"></i></div><div><div class="snum">${ma.reduce((s,a)=>s+a.votes.up.length,0)}</div><div class="slbl">Upvotes Earned</div></div></div>
+  </div>
+
+  <!-- 2 col content -->
+  <div class="gcol">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <!-- AI Tip -->
+      <div class="ai-tip">
+        <div class="ai-tip-badge"><i class="fa-solid fa-brain"></i> AI TIP OF THE DAY</div>
+        <div style="font-size:14px;line-height:1.7;color:var(--text)">${tip}</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px;padding:5px 0;color:var(--acc)" onclick="APP.tipIdx++;nav('dashboard')">Next tip →</button>
+      </div>
+
+      <!-- Daily Challenge -->
+      <div style="background:linear-gradient(135deg,rgba(139,92,246,0.08),rgba(59,130,246,0.06));border:1px solid rgba(139,92,246,0.25);border-radius:var(--r);padding:18px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <i class="fa-solid fa-brain" style="color:var(--violet)"></i>
+          <span style="font-family:var(--fh);font-weight:800;font-size:15px">Daily Challenge</span>
+          <span style="background:var(--violet);color:#fff;padding:2px 9px;border-radius:4px;font-size:10px;font-weight:800;font-family:var(--fm)">+${APP.data.dailyChallenge.pts} XP</span>
+          <span class="tag t-ml" style="margin-left:auto">${APP.data.dailyChallenge.subject}</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;line-height:1.5;margin-bottom:14px">${APP.data.dailyChallenge.q}</div>
+        <button class="btn btn-acc btn-sm" onclick="openDailyChallenge()"><i class="fa-solid fa-pen"></i> Attempt Now</button>
+      </div>
+
+      <!-- Recent Questions -->
+      <div>
+        <div class="sh"><div><div class="st">Recent Doubts</div><div class="ssub">${unans} unanswered · needs help!</div></div><button class="btn btn-ghost btn-sm" onclick="nav('questions')">All <i class="fa-solid fa-arrow-right"></i></button></div>
+        ${recent.map(q=>qCardHtml(q)).join('')}
+      </div>
+    </div>
+
+    <!-- Right col -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <!-- Streak -->
+      <div class="card">
+        <div class="st" style="font-size:14px;margin-bottom:10px"><i class="fa-solid fa-fire" style="color:var(--amber)"></i> Study Streak</div>
+        ${streakHtml}
+        <div style="font-size:12px;color:var(--text2);margin-top:9px;font-family:var(--fm)">${u.streak} DAY STREAK · keep going!</div>
+      </div>
+
+      <!-- Pomodoro -->
+      <div class="pomo-wrap" id="pomo-widget">
+        <div style="font-family:var(--fh);font-weight:800;font-size:14px"><i class="fa-solid fa-clock" style="color:var(--acc)"></i> Pomodoro Timer</div>
+        <div style="font-size:10px;color:var(--text3);font-family:var(--fm);margin-top:2px">FOCUS · BREAK · REPEAT</div>
+        <div class="pomo-ring ${APP.pomoRun?'run':''}" id="pomo-ring"><div><div class="pomo-t" id="pomo-t">25:00</div><div class="pomo-l" id="pomo-l">${APP.pomoMode.toUpperCase()}</div></div></div>
+        <div class="pomo-acts">
+          <button class="pbtn start" onclick="togglePomo()" id="pomo-btn">${APP.pomoRun?'⏸ Pause':'▶ Start'}</button>
+          <button class="pbtn stop" onclick="resetPomo()">↺ Reset</button>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:center;margin-top:10px">
+          ${['focus','short','long'].map(m=>`<div class="fc ${APP.pomoMode===m?'on':''}" onclick="setPomoMode('${m}')" style="font-size:10px;padding:3px 9px">${m==='focus'?'25m':m==='short'?'5m':'15m'}</div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Trending -->
+      <div class="card">
+        <div class="st" style="font-size:14px;margin-bottom:12px"><i class="fa-solid fa-fire-flame-curved" style="color:var(--red)"></i> Trending</div>
+        ${trending.map((q,i)=>`<div class="tr-item"><div class="tr-num">${i+1}</div><div class="tr-info"><div class="tr-title" onclick="nav('question','${q.id}')">${q.title}</div><div class="tr-meta">${q.votes.up.length} votes · ${q.views} views</div></div></div>`).join('')}
+      </div>
+
+      <!-- Big O Quick Ref -->
+      <div class="card">
+        <div class="st" style="font-size:14px;margin-bottom:12px"><i class="fa-solid fa-bolt" style="color:var(--acc)"></i> Big O Quick Ref</div>
+        ${[['Binary Search','O(log n)'],['Quick Sort avg','O(n log n)'],['Merge Sort','O(n log n)'],['Hash Map get','O(1)'],['BFS / DFS','O(V+E)'],['Dijkstra','O(E log V)']].map(([n,v])=>`<div class="qref-row"><span class="qref-name">${n}</span><span class="qref-val">${v}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function greet(){const h=new Date().getHours();return h<12?'MORNING':h<17?'AFTERNOON':'EVENING'}
+function renderPomoDisplay(){const el=document.getElementById('pomo-t');if(el){const m=Math.floor(APP.pomoTime/60).toString().padStart(2,'0'),s=(APP.pomoTime%60).toString().padStart(2,'0');el.textContent=`${m}:${s}`}}
+
+// =============================================
+// EXPLORE
+// =============================================
+function rExplore(){
+  const tr=[...APP.data.questions].sort((a,b)=>b.votes.up.length-a.votes.up.length);
+  const trRes=[...APP.data.resources].sort((a,b)=>{const av=a.rating.reduce((s,r)=>s+r,0)/(a.rating.length||1),bv=b.rating.reduce((s,r)=>s+r,0)/(b.rating.length||1);return bv-av});
+  const allTags=[...new Set(APP.data.questions.flatMap(q=>q.tags))];
+  return`<div style="display:flex;flex-direction:column;gap:22px">
+  <div style="background:linear-gradient(135deg,rgba(0,212,170,0.07),rgba(59,130,246,0.06));border:1px solid rgba(0,212,170,0.15);border-radius:var(--r-lg);padding:30px;text-align:center">
+    <div style="font-family:var(--fh);font-size:28px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">🔭 Explore NeuralPeer</div>
+    <div style="color:var(--text2);font-size:14px;margin-bottom:20px">Discover trending AIML questions, resources, and study groups</div>
+    <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap">${allTags.map(t=>`<span class="tag ${tcls(t)}" onclick="nav('questions')" style="font-size:12px;padding:4px 13px;cursor:pointer">${t}</span>`).join('')}</div>
+  </div>
+  <div><div class="sh"><div class="st"><i class="fa-solid fa-fire-flame-curved" style="color:var(--red)"></i> Trending Questions</div><button class="btn btn-ghost btn-sm" onclick="nav('questions')">All</button></div>${tr.slice(0,4).map(q=>qCardHtml(q)).join('')}</div>
+  <div><div class="sh"><div class="st"><i class="fa-solid fa-star" style="color:var(--amber)"></i> Top Resources</div><button class="btn btn-ghost btn-sm" onclick="nav('resources')">All</button></div><div class="ga2">${trRes.slice(0,3).map(r=>rCardHtml(r)).join('')}</div></div>
+  <div><div class="sh"><div class="st"><i class="fa-solid fa-users" style="color:var(--cyan)"></i> Active Groups</div><button class="btn btn-ghost btn-sm" onclick="nav('groups')">All</button></div><div class="ga2">${APP.data.groups.map(g=>gCardHtml(g)).join('')}</div></div>
+  <div><div class="sh"><div class="st"><i class="fa-solid fa-medal" style="color:var(--amber)"></i> Top Contributors</div></div>
+  <div class="ga2">${[...APP.data.users].sort((a,b)=>b.points-a.points).slice(0,4).map((u,i)=>`<div class="card cclick" onclick="nav('profile','${u.id}')" style="display:flex;align-items:center;gap:12px"><div style="font-family:var(--fh);font-size:20px;font-weight:800;color:var(--border2);min-width:24px">${i+1}</div><div class="uav" style="background:${u.avatarColor};width:42px;height:42px;font-size:15px;border-radius:50%">${ini(u.name)}</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px">${u.name}</div><div style="font-size:11px;color:var(--text2);font-family:var(--fm)">${lvl(u.points).name} · ${u.points} XP</div></div></div>`).join('')}</div></div>
+</div>`;
+}
+
+// =============================================
+// QUESTIONS
+// =============================================
+function rQuestions(filter='all'){
+  let qs=[...APP.data.questions];
+  if(filter==='unanswered')qs=qs.filter(q=>q.answers.length===0);
+  else if(filter==='trending')qs=qs.sort((a,b)=>b.votes.up.length-a.votes.up.length);
+  else if(filter==='solved')qs=qs.filter(q=>q.solved);
+  else qs=qs.sort((a,b)=>b.createdAt-a.createdAt);
+  const unans=APP.data.questions.filter(q=>q.answers.length===0).length;
+  document.getElementById('unans-badge').style.display=unans?'inline':'none';
+  document.getElementById('unans-badge').textContent=unans;
+  return`<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+    <div><div class="st">All Doubts</div><div style="font-size:12px;color:var(--text2);margin-top:2px;font-family:var(--fm)">${APP.data.questions.length} total · ${unans} need answers</div></div>
+    <button class="btn btn-acc" onclick="openAskQ()"><i class="fa-solid fa-pen-to-square"></i> Ask Doubt</button>
+  </div>
+  <div class="fbar">
+    <div class="fc ${filter==='all'?'on':''}" onclick="document.getElementById('content').innerHTML=rQuestions('all')"><i class="fa-solid fa-list"></i> All</div>
+    <div class="fc ${filter==='trending'?'on':''}" onclick="document.getElementById('content').innerHTML=rQuestions('trending')"><i class="fa-solid fa-fire"></i> Trending</div>
+    <div class="fc ${filter==='unanswered'?'on':''}" onclick="document.getElementById('content').innerHTML=rQuestions('unanswered')"><i class="fa-solid fa-circle-exclamation"></i> Unanswered ${unans?`<span style="background:var(--red);color:#fff;padding:1px 5px;border-radius:10px;font-size:10px">${unans}</span>`:''}</div>
+    <div class="fc ${filter==='solved'?'on':''}" onclick="document.getElementById('content').innerHTML=rQuestions('solved')"><i class="fa-solid fa-circle-check"></i> Solved</div>
+  </div>
+  ${qs.length?qs.map(q=>qCardHtml(q)).join(''):`<div class="empty-state" style="text-align:center;padding:60px;color:var(--text3)"><i class="fa-solid fa-circle-question" style="font-size:48px;opacity:0.3;display:block;margin-bottom:12px"></i><div style="font-size:16px;font-weight:600;color:var(--text2)">No questions found</div><button class="btn btn-acc btn-sm" style="margin-top:12px" onclick="openAskQ()">Ask First Question</button></div>`}
+</div>`;
+}
+
+function qCardHtml(q){
+  const author=uby(q.authorId),grp=gby(q.groupId);
+  const vc=q.votes.up.length-q.votes.down.length;
+  const isHot=vc>2||q.views>100;
+  return`<div class="qcard" onclick="nav('question','${q.id}')">
+  <div style="display:flex;gap:12px">
+    <div class="vote-col">
+      <div class="vcnt" style="color:${vc>0?'var(--acc)':vc<0?'var(--red)':'var(--text2)'}">${vc>0?'+':''}${vc}</div>
+      <div style="font-size:9px;color:var(--text3);font-family:var(--fm)">votes</div>
+    </div>
+    <div class="qbody">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px">
+        ${q.tags.map(t=>`<span class="tag ${tcls(t)}">${t}</span>`).join('')}
+        ${isHot?'<span class="hot-badge"><i class="fa-solid fa-fire"></i> HOT</span>':''}
+        ${q.answers.length===0?'<span class="tag t-hot"><i class="fa-solid fa-circle-exclamation"></i> Unanswered</span>':''}
+        ${q.solved?'<span class="tag t-nn"><i class="fa-solid fa-circle-check"></i> Solved</span>':''}
+        ${q.hasCode?'<span class="tag t-py"><i class="fa-solid fa-code"></i> Has Code</span>':''}
+      </div>
+      <div class="qtitle">${q.title}</div>
+      <div class="qdesc">${q.desc}</div>
+      <div class="qmeta">
+        <span class="mi"><i class="fa-solid fa-user"></i>${author?.name||'Unknown'}</span>
+        <span class="mi"><i class="fa-solid fa-clock"></i>${ago(q.createdAt)}</span>
+        <span class="mi"><i class="fa-solid fa-eye"></i>${q.views}</span>
+        ${grp?`<span class="mi"><i class="fa-solid fa-users"></i>${grp.emoji} ${grp.name}</span>`:''}
+        <span class="acnt ${q.answers.length?'yes':'no'}"><i class="fa-solid fa-comment"></i>${q.answers.length} ${q.answers.length===1?'answer':'answers'}</span>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+// =============================================
+// QUESTION DETAIL
+// =============================================
+function rQDetail(qid){
+  const q=qby(qid);if(!q)return'<div style="text-align:center;padding:60px;color:var(--text3)">Question not found</div>';
+  q.views++;save();
+  const author=uby(q.authorId);
+  const answers=APP.data.answers.filter(a=>a.qid===qid).sort((a,b)=>{if(a.isBest&&!b.isBest)return-1;if(!a.isBest&&b.isBest)return 1;return b.votes.up.length-a.votes.up.length});
+  const vc=q.votes.up.length-q.votes.down.length;
+  const myVU=q.votes.up.includes(APP.user.id);
+  const myVD=q.votes.down.includes(APP.user.id);
+  return`<div>
+  <button class="btn btn-ghost btn-sm" onclick="nav('questions')" style="margin-bottom:14px"><i class="fa-solid fa-arrow-left"></i> Back</button>
+  <div class="card" style="margin-bottom:18px">
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
+      ${q.tags.map(t=>`<span class="tag ${tcls(t)}">${t}</span>`).join('')}
+      ${q.solved?'<span class="tag t-nn"><i class="fa-solid fa-circle-check"></i> Solved</span>':''}
+    </div>
+    <h1 style="font-family:var(--fh);font-size:22px;font-weight:800;line-height:1.3;margin-bottom:14px;letter-spacing:-0.3px">${q.title}</h1>
+    <p style="font-size:14px;line-height:1.8;color:var(--text);margin-bottom:18px">${q.desc}</p>
+    ${q.hasCode?`<div class="code-block" data-lang="python"><span class="code-cm"># Example code snippet</span>\n<span class="code-kw">import</span> numpy <span class="code-kw">as</span> np\n<span class="code-cm"># Your implementation here</span></div>`:''}
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:7px">
+        <button class="vbtn ${myVU?'up':''}" onclick="voteQ('${q.id}','up')"><i class="fa-solid fa-chevron-up"></i></button>
+        <span style="font-size:17px;font-weight:800;font-family:var(--fh);color:${vc>0?'var(--acc)':vc<0?'var(--red)':'var(--text)'}">${vc}</span>
+        <button class="vbtn ${myVD?'dn':''}" onclick="voteQ('${q.id}','down')"><i class="fa-solid fa-chevron-down"></i></button>
+      </div>
+      <span class="mi"><i class="fa-solid fa-user" style="color:var(--acc)"></i><span onclick="nav('profile','${author?.id}')" style="cursor:pointer;color:var(--acc);font-weight:600">${author?.name||'Unknown'}</span></span>
+      <span class="mi"><i class="fa-solid fa-clock"></i>${ago(q.createdAt)}</span>
+      <span class="mi"><i class="fa-solid fa-eye"></i>${q.views} views</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div class="st">${answers.length} ${answers.length===1?'Answer':'Answers'}</div>
+    ${answers.length===0?'<span class="tag t-hot"><i class="fa-solid fa-circle-exclamation"></i> Be first to answer!</span>':''}
+  </div>
+  ${answers.map(a=>aCardHtml(a,q)).join('')}
+  <div class="card" style="margin-top:22px">
+    <div class="st" style="margin-bottom:14px"><i class="fa-solid fa-pen" style="color:var(--acc)"></i> Your Answer</div>
+    <textarea class="fta" id="ans-input" placeholder="Write a clear, helpful answer. Code snippets and step-by-step explanations work best! Earn +20 XP for answering."></textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:10px">
+      <div style="font-size:12px;color:var(--text2);font-family:var(--fm)"><i class="fa-solid fa-bolt" style="color:var(--acc)"></i> +20 XP for answering · +5 XP per upvote</div>
+      <button class="btn btn-acc" onclick="postAns('${q.id}')"><i class="fa-solid fa-paper-plane"></i> Post Answer</button>
+    </div>
+  </div>
+</div>`;
+}
+
+function aCardHtml(a,q){
+  const author=uby(a.authorId);
+  const myV=a.votes.up.includes(APP.user.id);
+  const isMine=q.authorId===APP.user.id;
+  return`<div class="acard ${a.isBest?'best':''}">
+  ${a.isBest?'<div class="best-badge"><i class="fa-solid fa-check-circle"></i> VERIFIED BEST ANSWER</div>':''}
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+    <div class="uav" style="background:${author?.avatarColor||'#00D4AA'};width:34px;height:34px;border-radius:50%;font-size:12px;cursor:pointer" onclick="nav('profile','${author?.id}')">${ini(author?.name||'?')}</div>
+    <div><div style="font-weight:700;font-size:13px;cursor:pointer" onclick="nav('profile','${author?.id}')">${author?.name||'Unknown'}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">${ago(a.createdAt)} · ${lvl(author?.points||0).name}</div></div>
+  </div>
+  <div class="acontent">${a.content}</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;gap:7px">
+      <button class="act-btn ${myV?'voted':''}" onclick="voteAns('${a.id}')"><i class="fa-solid fa-thumbs-up"></i>${a.votes.up.length}</button>
+      ${isMine&&!q.solved?`<button class="act-btn" onclick="markBest('${q.id}','${a.id}')" style="color:var(--acc)"><i class="fa-solid fa-check-circle"></i>Mark Best</button>`:''}
+    </div>
+  </div>
+</div>`;
+}
+
+// =============================================
+// RESOURCES
+// =============================================
+function rResources(f='all'){
+  let res=[...APP.data.resources];
+  const subs=[...new Set(res.map(r=>r.subject))];
+  if(f!=='all')res=res.filter(r=>r.subject===f);
+  res.sort((a,b)=>{const av=a.rating.reduce((s,r)=>s+r,0)/(a.rating.length||1),bv=b.rating.reduce((s,r)=>s+r,0)/(b.rating.length||1);return bv-av});
+  return`<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+    <div><div class="st">Shared Resources</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${APP.data.resources.length} AIML resources · community rated</div></div>
+    <button class="btn btn-acc" onclick="openShareRes()"><i class="fa-solid fa-upload"></i> Share Resource</button>
+  </div>
+  <div class="fbar">
+    <div class="fc ${f==='all'?'on':''}" onclick="document.getElementById('content').innerHTML=rResources('all')">All</div>
+    ${subs.map(s=>`<div class="fc ${f===s?'on':''}" onclick="document.getElementById('content').innerHTML=rResources('${s}')">${s}</div>`).join('')}
+  </div>
+  <div class="ga2">${res.map(r=>rCardHtml(r)).join('')}</div>
+</div>`;
+}
+
+function rCardHtml(r){
+  const author=uby(r.authorId);
+  const avg=r.rating.length?(r.rating.reduce((s,v)=>s+v,0)/r.rating.length).toFixed(1):'0';
+  const ti={pdf:'📄',link:'🔗',notes:'📝'};
+  const tc={pdf:'rgba(239,68,68,0.12)',link:'rgba(6,182,212,0.12)',notes:'rgba(245,158,11,0.12)'};
+  const uR=r.ratingUsers.includes(APP.user.id);
+  return`<div class="rcard">
+  <div class="rtype-icon" style="background:${tc[r.type]||'var(--bg2)'}">${ti[r.type]||'📎'}</div>
+  <div class="rtitle">${r.title}</div>
+  <div class="rdesc">${r.desc}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="tag ${tcls(r.subject)}">${r.subject}</span><span class="tag t-def" style="text-transform:uppercase;font-size:10px">${r.type}</span></div>
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div><div class="star-row">${[1,2,3,4,5].map(s=>`<i class="fa-${s<=Math.round(avg)?'solid':'regular'} fa-star"></i>`).join('')}<span style="font-size:11px;color:var(--text2);margin-left:4px">${avg} (${r.rating.length})</span></div><div style="font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--fm)"><i class="fa-solid fa-download"></i> ${r.downloads}</div></div>
+    <div style="display:flex;gap:5px">${!uR?`<button class="btn btn-sec btn-sm" onclick="rateRes('${r.id}',event)"><i class="fa-solid fa-star"></i></button>`:''}
+    <button class="btn btn-acc btn-sm" onclick="dlRes('${r.id}')"><i class="fa-solid fa-download"></i></button></div>
+  </div>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:7px">
+    <div class="uav" style="background:${author?.avatarColor};width:22px;height:22px;border-radius:50%;font-size:9px">${ini(author?.name||'?')}</div>
+    <span style="font-size:11px;color:var(--text2)">${author?.name||'Unknown'} · ${ago(r.createdAt)}</span>
+  </div>
+</div>`;
+}
+
+// =============================================
+// LEADERBOARD
+// =============================================
+function rLeaderboard(){
+  const sorted=[...APP.data.users].sort((a,b)=>b.points-a.points);
+  const myRank=sorted.findIndex(u=>u.id===APP.user.id)+1;
+  const u=APP.user;
+  const bclasses=['xb-amber','xb-violet','xb-blue','xb-acc','xb-pink'];
+  return`<div>
+  <div style="margin-bottom:22px"><div class="st"><i class="fa-solid fa-trophy" style="color:var(--amber)"></i> AIML Leaderboard</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Top contributors across all study groups</div></div>
+  <!-- My rank -->
+  <div style="background:linear-gradient(135deg,var(--acc-glow2),rgba(59,130,246,0.05));border:1px solid rgba(0,212,170,0.25);border-radius:var(--r);padding:18px;margin-bottom:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div style="font-size:36px;font-weight:800;font-family:var(--fh);color:var(--acc)">${myRank<=3?['🥇','🥈','🥉'][myRank-1]:'#'+myRank}</div>
+    <div class="uav" style="background:${u.avatarColor};width:48px;height:48px;border-radius:50%;font-size:17px">${ini(u.name)}</div>
+    <div style="flex:1"><div style="font-weight:800;font-size:16px;font-family:var(--fh)">${u.name} <span style="font-size:12px;color:var(--text2)">(You)</span></div><div style="font-size:12px;color:var(--text2);margin-top:3px;font-family:var(--fm)">${lvl(u.points).name} · ${u.streak} day streak</div><div class="prog-bar" style="width:180px;margin-top:9px"><div class="prog-fill" style="width:${lprog(u.points)}%"></div></div></div>
+    <div style="text-align:right"><div style="font-family:var(--fh);font-size:30px;font-weight:800;color:var(--acc)">${u.points}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">XP</div></div>
+  </div>
+  <!-- Podium -->
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-bottom:26px">
+    ${[1,0,2].map(i=>{const us=sorted[i];if(!us)return'';const hs=[110,150,90];const cs=['var(--text3)','var(--amber)','#CD7F32'];const ms=['🥈','🥇','🥉'];return`<div style="text-align:center;flex:1;max-width:150px">
+      <div style="font-size:28px">${ms[i]}</div>
+      <div class="uav" style="background:${us.avatarColor};width:${i===0?48:40}px;height:${i===0?48:40}px;border-radius:50%;font-size:${i===0?16:13}px;margin:8px auto">${ini(us.name)}</div>
+      <div style="font-weight:700;font-size:12px;margin-bottom:3px">${us.name.split(' ')[0]}</div>
+      <div style="font-size:11px;color:var(--acc);font-family:var(--fm)">${us.points} XP</div>
+      <div style="height:${hs[i]}px;background:linear-gradient(to top,${cs[i]}22,${cs[i]}33);border:1px solid ${cs[i]}22;border-radius:8px 8px 0 0;margin-top:8px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px"><span style="font-size:22px;font-weight:800;font-family:var(--fh);color:${cs[i]}">${i+1}</span></div></div>`;}).join('')}
+  </div>
+  <!-- Full list -->
+  <div class="card" style="padding:7px">
+    ${sorted.map((us,i)=>`<div class="lb-row ${us.id===APP.user.id?'':''}">
+      <div class="rank-n ${i<3?`r${i+1}`:'ro'}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="uav" style="background:${us.avatarColor};width:38px;height:38px;border-radius:50%;font-size:13px;cursor:pointer" onclick="nav('profile','${us.id}')">${ini(us.name)}</div>
+      <div class="lb-info">
+        <div class="lb-name">${us.name} ${us.id===APP.user.id?'<span style="font-size:10px;color:var(--acc);font-family:var(--fm)">(YOU)</span>':''}</div>
+        <div style="display:flex;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap">${us.badges.slice(0,2).map((b,j)=>`<span class="xbadge ${bclasses[j%bclasses.length]}">${b}</span>`).join('')}${us.badges.length>2?`<span class="xbadge xb-acc">+${us.badges.length-2}</span>`:''}</div>
+      </div>
+      <div style="text-align:right"><div class="lb-pts">${us.points}</div><div style="font-size:9px;color:var(--text3);font-family:var(--fm)">${lvl(us.points).name}</div></div>
+    </div>`).join('')}
+  </div>
+</div>`;
+}
+
+// =============================================
+// PROFILE
+// =============================================
+function rProfile(uid){
+  const u=uby(uid)||APP.user;
+  const isMe=u.id===APP.user.id;
+  const mq=APP.data.questions.filter(q=>q.authorId===u.id);
+  const ma=APP.data.answers.filter(a=>a.authorId===u.id);
+  const mg=APP.data.groups.filter(g=>g.members.includes(u.id));
+  const L=lvl(u.points),prog=lprog(u.points),nl=nlvl(u.points);
+  const sorted=[...APP.data.users].sort((a,b)=>b.points-a.points);
+  const myRank=sorted.findIndex(x=>x.id===u.id)+1;
+  const bclasses=['xb-amber','xb-blue','xb-violet','xb-acc','xb-pink'];
+  const skills=[{name:'Machine Learning',pct:78},{name:'Deep Learning',pct:65},{name:'Python',pct:90},{name:'DSA',pct:72},{name:'NLP',pct:55}];
+  return`<div>
+  <div class="phero">
+    <div class="uav" style="background:${u.avatarColor};width:76px;height:76px;font-size:26px;border-radius:50%;border:3px solid var(--border2)">${ini(u.name)}</div>
+    <div style="flex:1">
+      <div style="font-family:var(--fh);font-size:24px;font-weight:800;letter-spacing:-0.3px">${u.name}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:3px;font-family:var(--fm)">${u.branch} · ${u.year} · <i class="fa-solid fa-fire" style="color:var(--amber)"></i> ${u.streak}d streak</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <div class="lvl-badge"><i class="fa-solid fa-microchip"></i> ${L.name}</div>
+        <span style="font-size:12px;color:var(--text2)">#${myRank} global · ${u.points} XP</span>
+      </div>
+      <div style="margin-top:12px;max-width:200px">
+        <div class="prog-bar"><div class="prog-fill" style="width:${prog}%"></div></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--fm)">${u.points} / ${nl?nl.level.min:'MAX'} XP</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${u.subjects.map(s=>`<span class="tag ${tcls(s)}">${s}</span>`).join('')}</div>
+    </div>
+    ${isMe?`<button class="btn btn-sec btn-sm" onclick="openEditProfile()" style="align-self:flex-start"><i class="fa-solid fa-pen"></i> Edit</button>`:''}
+  </div>
+  <div class="gcol">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+        <div class="scard" style="padding:14px"><div class="sicon" style="background:rgba(0,212,170,0.1);width:38px;height:38px;font-size:15px"><i class="fa-solid fa-circle-question" style="color:var(--acc)"></i></div><div><div class="snum" style="font-size:22px">${mq.length}</div><div class="slbl">Questions</div></div></div>
+        <div class="scard" style="padding:14px"><div class="sicon" style="background:rgba(59,130,246,0.1);width:38px;height:38px;font-size:15px"><i class="fa-solid fa-comment" style="color:var(--blue)"></i></div><div><div class="snum" style="font-size:22px">${ma.length}</div><div class="slbl">Answers</div></div></div>
+        <div class="scard" style="padding:14px"><div class="sicon" style="background:rgba(236,72,153,0.1);width:38px;height:38px;font-size:15px"><i class="fa-solid fa-thumbs-up" style="color:var(--pink)"></i></div><div><div class="snum" style="font-size:22px">${ma.reduce((s,a)=>s+a.votes.up.length,0)}</div><div class="slbl">Upvotes</div></div></div>
+        <div class="scard" style="padding:14px"><div class="sicon" style="background:rgba(245,158,11,0.1);width:38px;height:38px;font-size:15px"><i class="fa-solid fa-users" style="color:var(--amber)"></i></div><div><div class="snum" style="font-size:22px">${mg.length}</div><div class="slbl">Groups</div></div></div>
+      </div>
+      <!-- Skill Meters -->
+      <div class="card">
+        <div class="st" style="font-size:15px;margin-bottom:14px"><i class="fa-solid fa-chart-bar" style="color:var(--acc)"></i> AIML Skill Proficiency</div>
+        ${skills.map(s=>`<div class="skill-bar"><div class="skill-head"><span class="skill-name">${s.name}</span><span class="skill-pct">${isMe?s.pct:Math.floor(s.pct*0.8+Math.random()*20)}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${isMe?s.pct:Math.floor(s.pct*0.8+Math.random()*20)}%"></div></div></div>`).join('')}
+      </div>
+      ${mq.length?`<div><div class="st" style="margin-bottom:12px">Recent Questions</div>${mq.slice(0,2).map(q=>qCardHtml(q)).join('')}</div>`:''}
+      ${ma.length?`<div><div class="st" style="margin-bottom:12px">Recent Answers</div>${ma.slice(0,2).map(a=>{const q=qby(a.qid);return`<div class="card cclick" onclick="nav('question','${q?.id}')" style="margin-bottom:8px"><div style="font-size:12px;color:var(--acc);margin-bottom:5px;font-family:var(--fm)">ANSWERED → ${q?.title||'Deleted'}</div><div style="font-size:13px;line-height:1.6">${a.content.slice(0,160)}...</div><div style="display:flex;gap:8px;margin-top:8px"><span class="mi"><i class="fa-solid fa-thumbs-up" style="color:var(--green)"></i>${a.votes.up.length} upvotes</span>${a.isBest?'<span class="tag t-nn"><i class="fa-solid fa-check-circle"></i>Best</span>':''}</div></div>`;}).join('')}</div>`:''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><div class="st" style="font-size:14px;margin-bottom:12px"><i class="fa-solid fa-medal" style="color:var(--amber)"></i> Badges</div><div style="display:flex;flex-wrap:wrap;gap:7px">${u.badges.map((b,i)=>`<span class="xbadge ${bclasses[i%bclasses.length]}" style="padding:5px 11px;font-size:11px">🏆 ${b}</span>`).join('')}</div></div>
+      <div class="card"><div class="st" style="font-size:14px;margin-bottom:12px"><i class="fa-solid fa-users" style="color:var(--cyan)"></i> Study Groups</div>${mg.map(g=>`<div class="grp-item" onclick="nav('group','${g.id}')" style="border-radius:8px;margin-bottom:4px"><div class="ga" style="background:${g.color}">${g.emoji}</div><div><div style="font-weight:600;font-size:13px">${g.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">${g.members.length} members</div></div></div>`).join('')}</div>
+      ${isMe?`<button class="btn btn-sec btn-w" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>`:''}
+    </div>
+  </div>
+</div>`;
+}
+
+// =============================================
+// NOTIFICATIONS
+// =============================================
+function rNotifications(){
+  const notifs=[...APP.data.notifications].sort((a,b)=>b.ts-a.ts);
+  const unread=notifs.filter(n=>!n.read).length;
+  APP.data.notifications.forEach(n=>n.read=true);save();updateNDot();
+  const ni={answer:{i:'fa-comment',bg:'rgba(0,212,170,0.1)',c:'var(--acc)'},upvote:{i:'fa-thumbs-up',bg:'rgba(34,197,94,0.1)',c:'var(--green)'},mention:{i:'fa-at',bg:'rgba(245,158,11,0.1)',c:'var(--amber)'},badge:{i:'fa-medal',bg:'rgba(236,72,153,0.1)',c:'var(--pink)'},resource:{i:'fa-star',bg:'rgba(6,182,212,0.1)',c:'var(--cyan)'}};
+  return`<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px"><div><div class="st">Notifications</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${unread} new</div></div></div>
+  <div class="card" style="padding:7px">${notifs.map(n=>{const t=ni[n.type]||ni.answer;return`<div class="notif ${n.read?'':'unread'}"><div class="nicon" style="background:${t.bg}"><i class="fa-solid ${t.i}" style="color:${t.c}"></i></div><div class="ncontent"><div class="ntext">${n.text}</div><div class="ntime"><i class="fa-regular fa-clock"></i> ${ago(n.ts)}</div></div>${!n.read?'<div class="undot"></div>':''}</div>`}).join('')}</div>
+</div>`;
+}
+
+// =============================================
+// GROUPS
+// =============================================
+function rGroups(){
+  const mg=APP.data.groups.filter(g=>g.members.includes(APP.user.id));
+  const og=APP.data.groups.filter(g=>!g.members.includes(APP.user.id));
+  return`<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
+    <div><div class="st">Study Groups</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Collaborate with AIML peers in focused groups</div></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-sec" onclick="openJoinGrp()"><i class="fa-solid fa-door-open"></i> Join Group</button><button class="btn btn-acc" onclick="openCreateGrp()"><i class="fa-solid fa-plus"></i> Create Group</button></div>
+  </div>
+  ${mg.length?`<div style="margin-bottom:22px"><div class="st" style="margin-bottom:12px"><i class="fa-solid fa-check-circle" style="color:var(--green)"></i> My Groups</div><div class="ga2">${mg.map(g=>gCardHtml(g,true)).join('')}</div></div>`:''}
+  ${og.length?`<div><div class="st" style="margin-bottom:12px"><i class="fa-solid fa-compass" style="color:var(--cyan)"></i> Discover Groups</div><div class="ga2">${og.map(g=>gCardHtml(g,false)).join('')}</div></div>`:''}
+</div>`;
+}
+
+function gCardHtml(g,joined){
+  const membs=g.members.slice(0,4).map(id=>uby(id)).filter(Boolean);
+  const isMem=joined!==undefined?joined:g.members.includes(APP.user.id);
+  return`<div class="gcard" onclick="nav('group','${g.id}')">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+    <div class="ga" style="background:${g.color};width:48px;height:48px;border-radius:14px;font-size:20px">${g.emoji}</div>
+    <div><div class="gcname">${g.name}</div><div class="gccode">Code: ${g.code}</div></div>
+  </div>
+  <div class="gc-desc">${g.description}</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;align-items:center;gap:6px"><div class="av-group">${membs.map(u=>`<div class="uav" style="background:${u.avatarColor};width:22px;height:22px;border-radius:50%;font-size:8px">${ini(u.name)}</div>`).join('')}</div><span style="font-size:12px;color:var(--text2)">${g.members.length} members</span></div>
+    ${isMem?'<span class="tag t-nn"><i class="fa-solid fa-check"></i>Joined</span>':`<button class="btn btn-acc btn-sm" onclick="event.stopPropagation();joinGrpById('${g.id}')"><i class="fa-solid fa-plus"></i>Join</button>`}
+  </div>
+</div>`;
+}
+
+function rGroupDetail(gid){
+  const g=gby(gid);if(!g)return'<div style="text-align:center;padding:60px;color:var(--text3)">Group not found</div>';
+  const members=g.members.map(id=>uby(id)).filter(Boolean);
+  const gqs=APP.data.questions.filter(q=>q.groupId===gid);
+  const msgs=(APP.data.messages[gid]||[]).slice(-3);
+  document.getElementById('tb-title').textContent=`${g.emoji} ${g.name}`;
+  return`<div>
+  <div style="background:linear-gradient(135deg,${g.color}15,${g.color}08);border:1px solid ${g.color}33;border-radius:var(--r-lg);padding:22px;margin-bottom:22px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="font-size:40px">${g.emoji}</div>
+      <div style="flex:1">
+        <div style="font-family:var(--fh);font-size:22px;font-weight:800">${g.name}</div>
+        <div style="color:var(--text2);font-size:13px;margin-top:3px">${g.description}</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <span class="mi"><i class="fa-solid fa-users" style="color:var(--cyan)"></i>${g.members.length} members</span>
+          <span class="mi"><i class="fa-solid fa-circle-question" style="color:var(--acc)"></i>${gqs.length} questions</span>
+          <span class="tag t-def" style="font-family:var(--fm)">Code: <strong>${g.code}</strong></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;flex-direction:column">
+        <button class="btn btn-acc" onclick="nav('chat','${gid}')"><i class="fa-solid fa-message"></i> Open Chat</button>
+        ${!g.members.includes(APP.user.id)?`<button class="btn btn-sec btn-sm" onclick="joinGrpById('${gid}')"><i class="fa-solid fa-plus"></i>Join</button>`:''}
+      </div>
+    </div>
+  </div>
+  <div class="gcol">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div>
+        <div class="sh"><div class="st">Group Doubts</div><button class="btn btn-acc btn-sm" onclick="openAskQ('${gid}')"><i class="fa-solid fa-pen"></i>Ask</button></div>
+        ${gqs.length?gqs.slice(0,5).map(q=>qCardHtml(q)).join(''):'<div style="text-align:center;padding:28px;color:var(--text3)"><i class="fa-solid fa-circle-question" style="font-size:32px;opacity:0.3;display:block;margin-bottom:8px"></i><div>No questions yet — start the discussion!</div></div>'}
+      </div>
+      <div class="card">
+        <div class="sh" style="margin-bottom:12px"><div class="st" style="font-size:14px">Recent Chat</div><button class="btn btn-ghost btn-sm" onclick="nav('chat','${gid}')">Open <i class="fa-solid fa-arrow-right"></i></button></div>
+        ${msgs.map(m=>{const u=uby(m.authorId);return`<div style="display:flex;gap:9px;margin-bottom:9px;align-items:flex-start"><div class="uav" style="background:${u?.avatarColor};width:26px;height:26px;border-radius:50%;font-size:10px;flex-shrink:0">${ini(u?.name||'?')}</div><div style="flex:1"><div style="font-size:11px;font-weight:700;font-family:var(--fm)">${u?.name} <span style="color:var(--text3);font-weight:400">${ago(m.ts)}</span></div><div style="font-size:13px;margin-top:2px">${m.content}</div></div></div>`;}).join('')}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="st" style="font-size:14px;margin-bottom:12px">Members (${members.length})</div>
+        ${members.map(u=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="nav('profile','${u.id}')"><div class="uav" style="background:${u.avatarColor};width:32px;height:32px;border-radius:50%;font-size:12px">${ini(u.name)}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">${u.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">${lvl(u.points).name}</div></div><div style="font-size:12px;color:var(--acc);font-weight:700;font-family:var(--fm)">${u.points}</div></div>`).join('')}
+      </div>
+      <div class="card"><div class="st" style="font-size:14px;margin-bottom:8px">Invite Code</div><div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--fm);font-size:12px;word-break:break-all;color:var(--acc)">${g.code}</div><button class="btn btn-sec btn-sm btn-w" style="margin-top:7px" onclick="copyCode('${g.code}')"><i class="fa-solid fa-copy"></i>Copy Code</button></div>
+    </div>
+  </div>
+</div>`;
+}
+
+// =============================================
+// CHAT
+// =============================================
+function rChat(gid){
+  const g=gby(gid||APP.grp);if(!g)return'';
+  const msgs=APP.data.messages[g.id]||[];
+  document.getElementById('tb-title').textContent=`${g.emoji} ${g.name}`;
+  APP.grp=g.id;
+  setTimeout(()=>{const cm=document.getElementById('chat-msgs-area');if(cm)cm.scrollTop=cm.scrollHeight},50);
+  return`<div class="chat-wrap">
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg2)">
+    <div class="ga" style="background:${g.color};width:34px;height:34px;border-radius:9px;font-size:14px">${g.emoji}</div>
+    <div><div style="font-weight:700;font-size:14px">${g.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">${g.members.length} members · AIML study group</div></div>
+    <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="nav('group','${g.id}')"><i class="fa-solid fa-arrow-left"></i>Back</button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs-area">
+    ${msgs.length?msgs.map(m=>{const u=uby(m.authorId);const isMe=m.authorId===APP.user.id;return`<div class="cmsg ${isMe?'me':''}">
+      ${!isMe?`<div class="cav" style="background:${u?.avatarColor||'#00D4AA'}">${ini(u?.name||'?')}</div>`:''}
+      <div class="cbubble">${!isMe?`<div class="cname">${u?.name||'Unknown'}</div>`:''}${m.content}<div class="ctime">${ago(m.ts)}</div></div>
+      ${isMe?`<div class="cav" style="background:${APP.user.avatarColor}">${ini(APP.user.name)}</div>`:''}
+    </div>`;}).join(''):'<div style="text-align:center;padding:60px;color:var(--text3);flex:1"><i class="fa-solid fa-message" style="font-size:48px;opacity:0.2;display:block;margin-bottom:12px"></i>Start the conversation!</div>'}
+  </div>
+  <div class="chat-in-area">
+    <div class="cav" style="background:${APP.user.avatarColor};width:34px;height:34px;border-radius:50%;font-size:12px;flex-shrink:0">${ini(APP.user.name)}</div>
+    <textarea class="chat-input" id="chat-input" placeholder="Message ${g.name}... (Enter to send)" rows="1" onkeydown="chatKey(event,'${g.id}')"></textarea>
+    <button class="csend" onclick="sendMsg('${g.id}')"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>`;
+}
+
+// =============================================
+// ROADMAP
+// =============================================
+function rRoadmap(){
+  const cats=[...new Set(APP.data.roadmap.map(r=>r.category))];
+  const done=APP.data.roadmap.filter(r=>r.done).length;
+  const total=APP.data.roadmap.length;
+  return`<div>
+  <div style="margin-bottom:22px">
+    <div class="st"><i class="fa-solid fa-map" style="color:var(--acc)"></i> AIML Learning Roadmap</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:3px">${done}/${total} topics completed · Personalized for CSE AIML</div>
+    <div class="prog-bar" style="margin-top:12px;height:8px"><div class="prog-fill" style="width:${Math.round(done/total*100)}%"></div></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:5px;font-family:var(--fm)">${Math.round(done/total*100)}% COMPLETE</div>
+  </div>
+  ${cats.map(cat=>{const items=APP.data.roadmap.filter(r=>r.category===cat);return`<div class="card" style="margin-bottom:14px">
+    <div style="font-family:var(--fh);font-weight:800;font-size:15px;margin-bottom:14px;color:var(--acc)">${cat}</div>
+    ${items.map(r=>`<div class="rm-item">
+      <div class="rm-dot ${r.done?'rm-done':r.current?'rm-cur':'rm-todo'}">${r.done?'✓':r.current?'→':''}</div>
+      <div class="rm-text ${r.done?'rm-done-text':''}" style="${r.current?'color:var(--acc);font-weight:700':''}">
+        ${r.topic} ${r.current?'<span class="hot-badge" style="animation:none;font-size:9px">CURRENT</span>':''}
+      </div>
+      ${r.done?'<i class="fa-solid fa-check-circle" style="color:var(--acc);font-size:13px"></i>':r.current?'<i class="fa-solid fa-circle-dot" style="color:var(--blue);font-size:13px"></i>':'<i class="fa-regular fa-circle" style="color:var(--border2);font-size:13px"></i>'}
+    </div>`).join('')}
+  </div>`;}).join('')}
+  <div class="card-acc card" style="text-align:center;padding:22px">
+    <div style="font-size:28px;margin-bottom:8px">🎯</div>
+    <div style="font-family:var(--fh);font-weight:800;font-size:16px;margin-bottom:6px">Next milestone: CNNs & Computer Vision</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Estimated 3–4 weeks of focused study. Join the Deep Learning Lab group for support!</div>
+    <button class="btn btn-acc" onclick="nav('group','g3')"><i class="fa-solid fa-flask"></i> Join Deep Learning Lab</button>
+  </div>
+</div>`;
+}
+
+// =============================================
+// ML PROJECTS
+// =============================================
+function rProjects(){
+  const ps=APP.data.projects.filter(p=>p.authorId===APP.user.id||true);
+  const statMap={progress:{cls:'ps-prog',label:'IN PROGRESS',icon:'fa-code'},done:{cls:'ps-done',label:'COMPLETED',icon:'fa-check'},hold:{cls:'ps-hold',label:'ON HOLD',icon:'fa-pause'},idea:{cls:'ps-idea',label:'IDEA',icon:'fa-lightbulb'}};
+  return`<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
+    <div><div class="st"><i class="fa-solid fa-flask" style="color:var(--violet)"></i> ML Projects Tracker</div><div style="font-size:12px;color:var(--text2);margin-top:2px">Track your ML experiments and projects</div></div>
+    <button class="btn btn-acc" onclick="openNewProject()"><i class="fa-solid fa-plus"></i> New Project</button>
+  </div>
+  <!-- Stats -->
+  <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:20px">
+    ${[['progress','In Progress',APP.data.projects.filter(p=>p.status==='progress').length,'rgba(59,130,246,0.1)','var(--blue)'],['done','Completed',APP.data.projects.filter(p=>p.status==='done').length,'rgba(34,197,94,0.1)','var(--green)'],['hold','On Hold',APP.data.projects.filter(p=>p.status==='hold').length,'rgba(245,158,11,0.1)','var(--amber)'],['idea','Ideas',APP.data.projects.filter(p=>p.status==='idea').length,'rgba(139,92,246,0.1)','var(--violet)']].map(([s,l,c,bg,col])=>`<div class="scard" style="padding:14px"><div class="sicon" style="background:${bg};width:38px;height:38px;font-size:14px"><i class="fa-solid ${statMap[s].icon}" style="color:${col}"></i></div><div><div class="snum" style="font-size:22px">${c}</div><div class="slbl">${l}</div></div></div>`).join('')}
+  </div>
+  ${ps.map(p=>{const sm=statMap[p.status];const g=gby(p.groupId);return`<div class="proj-card">
+    <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px">
+          <div class="proj-status ${sm.cls}"><i class="fa-solid ${sm.icon}"></i>${sm.label}</div>
+          ${g?`<span class="tag t-def" style="font-size:10px">${g.emoji} ${g.name}</span>`:''}
+        </div>
+        <div style="font-family:var(--fh);font-weight:800;font-size:15px;margin-bottom:5px">${p.name}</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.5">${p.desc}</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">${p.tech.map(t=>`<span class="tag t-py" style="font-size:10px">${t}</span>`).join('')}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${p.progress}%"></div></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--fm)">${p.progress}% complete</div>
+      </div>
+    </div>
+  </div>`;}).join('')}
+</div>`;
+}
+
+// =============================================
+// INTERVIEW PREP
+// =============================================
+function rInterview(){
+  const diffs={easy:{c:'var(--green)',bg:'rgba(34,197,94,0.1)'},medium:{c:'var(--amber)',bg:'rgba(245,158,11,0.1)'},hard:{c:'var(--red)',bg:'rgba(239,68,68,0.1)'}};
+  return`<div>
+  <div style="margin-bottom:22px">
+    <div class="st"><i class="fa-solid fa-briefcase" style="color:var(--blue)"></i> Interview Prep Corner</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:2px">Curated AIML & DSA questions asked at top tech companies</div>
+  </div>
+  <!-- Company tags -->
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px">
+    ${['Google','Amazon','Microsoft','Meta','Adobe','Apple','HuggingFace','OpenAI'].map(c=>`<span class="fc" style="border-color:var(--border2)">${c}</span>`).join('')}
+  </div>
+  ${APP.data.interview.map(q=>`<div class="card" style="margin-bottom:12px">
+    <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="tag t-ml">${q.topic}</span>
+          <span style="padding:2px 8px;border-radius:4px;font-size:10px;font-weight:800;font-family:var(--fm);background:${diffs[q.difficulty].bg};color:${diffs[q.difficulty].c}">${q.difficulty.toUpperCase()}</span>
+          ${q.asked.map(c=>`<span class="tag t-def" style="font-size:10px">${c}</span>`).join('')}
+        </div>
+        <div style="font-family:var(--fh);font-weight:700;font-size:15px;margin-bottom:10px">${q.q}</div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div style="font-size:10px;color:var(--acc);font-family:var(--fm);font-weight:700;margin-bottom:6px">ANSWER GUIDE</div>
+          <div style="font-size:13px;line-height:1.7;color:var(--text2)">${q.a}</div>
+        </div>
+      </div>
+    </div>
+  </div>`).join('')}
+  <div class="card-acc card" style="text-align:center;padding:20px;margin-top:8px">
+    <div style="font-size:24px;margin-bottom:7px">💡</div>
+    <div style="font-family:var(--fh);font-weight:800;font-size:15px;margin-bottom:5px">Want to add more questions?</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Share questions you've been asked in interviews to help your peers!</div>
+    <button class="btn btn-acc btn-sm" onclick="openAddInterview()"><i class="fa-solid fa-plus"></i> Add Interview Question</button>
+  </div>
+</div>`;
+}
+
+// =============================================
+// SEARCH
+// =============================================
+function doSearch(e){
+  const q=e.target.value.toLowerCase().trim();if(!q)return;
+  const questions=APP.data.questions.filter(item=>item.title.toLowerCase().includes(q)||item.desc.toLowerCase().includes(q)||item.tags.some(t=>t.toLowerCase().includes(q)));
+  const resources=APP.data.resources.filter(r=>r.title.toLowerCase().includes(q)||r.desc.toLowerCase().includes(q)||r.subject.toLowerCase().includes(q));
+  const c=document.getElementById('content');
+  c.innerHTML=`<div>
+  <div style="margin-bottom:18px"><div class="st">Results for "${q}"</div><div style="font-size:12px;color:var(--text2);margin-top:2px">${questions.length+resources.length} results found</div></div>
+  ${questions.length?`<div style="margin-bottom:18px"><div class="st" style="font-size:14px;margin-bottom:10px"><i class="fa-solid fa-circle-question" style="color:var(--acc)"></i> Doubts (${questions.length})</div>${questions.map(q=>qCardHtml(q)).join('')}</div>`:''}
+  ${resources.length?`<div><div class="st" style="font-size:14px;margin-bottom:10px"><i class="fa-solid fa-folder-open" style="color:var(--blue)"></i> Resources (${resources.length})</div><div class="ga2">${resources.map(r=>rCardHtml(r)).join('')}</div></div>`:''}
+  ${!questions.length&&!resources.length?`<div style="text-align:center;padding:60px;color:var(--text3)"><i class="fa-solid fa-magnifying-glass" style="font-size:48px;opacity:0.3;display:block;margin-bottom:12px"></i><div style="font-size:16px;color:var(--text2)">No results found</div><button class="btn btn-acc btn-sm" style="margin-top:12px" onclick="openAskQ()">Ask as a Question</button></div>`:''}
+</div>`;
+}
+
+// =============================================
+// ACTIONS
+// =============================================
+function voteQ(qid,dir){
+  const q=qby(qid);if(!q)return;
+  const uid=APP.user.id;
+  if(dir==='up'){if(q.votes.up.includes(uid)){q.votes.up=q.votes.up.filter(id=>id!==uid)}else{q.votes.up.push(uid);q.votes.down=q.votes.down.filter(id=>id!==uid);addPts(APP.user,2)}}
+  else{if(q.votes.down.includes(uid)){q.votes.down=q.votes.down.filter(id=>id!==uid)}else{q.votes.down.push(uid);q.votes.up=q.votes.up.filter(id=>id!==uid)}}
+  save();nav('question',qid);
+}
+
+function voteAns(aid){
+  const a=APP.data.answers.find(x=>x.id===aid);if(!a)return;
+  const uid=APP.user.id,qid=a.qid;
+  if(a.votes.up.includes(uid)){a.votes.up=a.votes.up.filter(id=>id!==uid);toast('Vote removed','info')}
+  else{a.votes.up.push(uid);addPts(APP.user,5);toast('+5 XP for upvoting!','ok')}
+  save();nav('question',qid);
+}
+
+function markBest(qid,aid){
+  const q=qby(qid);if(!q)return;
+  APP.data.answers.forEach(a=>{if(a.qid===qid)a.isBest=a.id===aid});
+  q.solved=true;
+  const aa=APP.data.answers.find(a=>a.id===aid);
+  if(aa&&aa.authorId!==APP.user.id)addPtsById(aa.authorId,30);
+  save();toast('Best answer marked! Author earned +30 XP 🎉','ok');nav('question',qid);
+}
+
+function postAns(qid){
+  const content=document.getElementById('ans-input')?.value?.trim();
+  if(!content){toast('Please write an answer','err');return}
+  const q=qby(qid);if(!q)return;
+  const aid=gid();
+  const a={id:aid,qid,authorId:APP.user.id,content,votes:{up:[],down:[]},createdAt:Date.now(),isBest:false};
+  APP.data.answers.push(a);
+  if(!q.answers.includes(aid))q.answers.push(aid);
+  addPts(APP.user,20);
+  if(q.authorId!==APP.user.id)addNotif(q.authorId,'answer',qid,`<strong>${APP.user.name}</strong> answered your question`);
+  save();toast('+20 XP for answering! 🎯','ok');nav('question',qid);
+}
+
+function sendMsg(gid){
+  const input=document.getElementById('chat-input');if(!input)return;
+  const content=input.value.trim();if(!content)return;
+  if(!APP.data.messages[gid])APP.data.messages[gid]=[];
+  APP.data.messages[gid].push({id:gid_(),authorId:APP.user.id,content,ts:Date.now()});
+  addPts(APP.user,1);save();input.value='';nav('chat',gid);
+}
+function gid_(){return Math.random().toString(36).substr(2,9)}
+
+function chatKey(e,gid){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg(gid)}}
+
+function dlRes(rid){
+  const r=APP.data.resources.find(x=>x.id===rid);if(!r)return;
+  r.downloads++;save();toast(`Downloading "${r.title.slice(0,30)}…" ✨`,'ok');
+}
+
+function rateRes(rid,e){
+  if(e)e.stopPropagation();
+  const r=APP.data.resources.find(x=>x.id===rid);if(!r)return;
+  showMod(`<div class="mhdr"><div class="mtitle">Rate Resource</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div style="font-weight:700;font-size:15px;margin-bottom:14px">${r.title}</div>
+  <div style="text-align:center"><div style="font-size:13px;color:var(--text2);margin-bottom:12px">How helpful was this resource?</div>
+  <div style="display:flex;justify-content:center;gap:8px">${[1,2,3,4,5].map(s=>`<button onclick="submitRating('${rid}',${s})" style="font-size:32px;background:none;cursor:pointer;transition:transform 0.1s" onmouseover="this.style.transform='scale(1.3)'" onmouseout="this.style.transform='scale(1)'">⭐</button>`).join('')}</div></div>`);
+}
+
+function submitRating(rid,rating){
+  const r=APP.data.resources.find(x=>x.id===rid);if(!r)return;
+  r.rating.push(rating);r.ratingUsers.push(APP.user.id);addPts(APP.user,5);
+  save();closeMod({},'force');toast(`Rated ${rating}★ · +5 XP 🌟`,'ok');nav('resources');
+}
+
+function joinGrpById(gid){
+  const g=gby(gid);if(!g)return;
+  if(g.members.includes(APP.user.id)){toast('Already a member!','info');return}
+  g.members.push(APP.user.id);save();renderSBGroups();toast(`Joined "${g.name}"! Welcome 🎉`,'ok');nav('group',gid);
+}
+
+function copyCode(code){navigator.clipboard.writeText(code).then(()=>toast('Code copied to clipboard! 📋','ok')).catch(()=>toast(`Code: ${code}`,'info'))}
+
+function updateNDot(){const u=APP.data.notifications.filter(n=>!n.read).length;const d=document.getElementById('ndot');if(d)d.style.display=u?'block':'none'}
+
+// =============================================
+// POMODORO
+// =============================================
+function togglePomo(){
+  APP.pomoRun=!APP.pomoRun;
+  const btn=document.getElementById('pomo-btn'),ring=document.getElementById('pomo-ring');
+  if(btn)btn.textContent=APP.pomoRun?'⏸ Pause':'▶ Start';
+  if(ring)ring.classList.toggle('run',APP.pomoRun);
+  if(APP.pomoRun){
+    APP.pomoInt=setInterval(()=>{
+      APP.pomoTime--;
+      if(APP.pomoTime<=0){APP.pomoTime=0;clearInterval(APP.pomoInt);APP.pomoRun=false;toast('⏰ Pomodoro done! Take a break 🎉 +15 XP','ok');addPts(APP.user,15)}
+      renderPomoDisplay();
+    },1000);
+  }else clearInterval(APP.pomoInt);
+}
+function resetPomo(){clearInterval(APP.pomoInt);APP.pomoRun=false;setPomoMode(APP.pomoMode)}
+function setPomoMode(mode){
+  clearInterval(APP.pomoInt);APP.pomoRun=false;APP.pomoMode=mode;
+  const times={focus:25*60,short:5*60,long:15*60};APP.pomoTime=times[mode];
+  nav('dashboard');
+}
+
+// ===== MODAL =====
+function showMod(html){document.getElementById('modal-inner').innerHTML=html;document.getElementById('modal-bg').classList.add('open')}
+function closeMod(e,force){if(force||(e.target&&e.target===document.getElementById('modal-bg')))document.getElementById('modal-bg').classList.remove('open')}
+
+// ===== TOAST =====
+function toast(msg,type='info'){
+  const box=document.getElementById('toast-box');
+  const t=document.createElement('div');
+  const icons={ok:'fa-circle-check',err:'fa-circle-xmark',info:'fa-circle-info',warn:'fa-triangle-exclamation'};
+  t.className=`toast ${type}`;t.innerHTML=`<i class="fa-solid ${icons[type]}"></i>${msg}`;
+  box.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(40px)';t.style.transition='0.3s ease';setTimeout(()=>t.remove(),300)},3000);
+}
+
+// ===== THEME =====
+function toggleTheme(){const h=document.documentElement;const d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');localStorage.setItem('np_theme',d?'light':'dark')}
+
+// =============================================
+// MODALS: ASK QUESTION
+// =============================================
+function openAskQ(defaultGrp){
+  const mg=APP.data.groups.filter(g=>g.members.includes(APP.user.id));
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-pen-to-square" style="color:var(--acc)"></i> Ask a Doubt</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Title *</label><input class="fi" id="qt" placeholder="e.g. How does backpropagation work in CNNs?"></div>
+  <div class="fg"><label class="fl">Description *</label><textarea class="fta" id="qd" placeholder="Explain your doubt clearly. Share what you've tried and what's confusing you..."></textarea></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">AIML Topic *</label><select class="fs" id="qtag"><option>Machine Learning</option><option>Deep Learning</option><option>Neural Networks</option><option>NLP</option><option>Computer Vision</option><option>Python</option><option>DSA</option><option>Statistics</option></select></div>
+    <div class="fg"><label class="fl">Study Group</label><select class="fs" id="qgrp">${mg.map(g=>`<option value="${g.id}" ${g.id===defaultGrp?'selected':''}>${g.emoji} ${g.name}</option>`).join('')}</select></div>
+  </div>
+  <div style="background:var(--bg2);border-radius:8px;padding:11px;margin-bottom:14px;font-size:12px;color:var(--text2)"><i class="fa-solid fa-lightbulb" style="color:var(--amber)"></i> Clear, specific questions get faster answers. Earn <strong>+5 XP</strong> for posting!</div>
+  <button class="btn btn-acc btn-w" onclick="submitQ()"><i class="fa-solid fa-paper-plane"></i> Post Question</button>`);
+}
+
+function submitQ(){
+  const title=document.getElementById('qt')?.value?.trim();
+  const desc=document.getElementById('qd')?.value?.trim();
+  const tag=document.getElementById('qtag')?.value;
+  const groupId=document.getElementById('qgrp')?.value;
+  if(!title||!desc){toast('Fill title and description','err');return}
+  const q={id:gid(),title,desc,tags:[tag],authorId:APP.user.id,groupId:groupId||APP.data.groups[0]?.id,votes:{up:[],down:[]},answers:[],views:0,createdAt:Date.now(),solved:false,hasCode:false};
+  APP.data.questions.push(q);addPts(APP.user,5);save();
+  closeMod({},'force');toast('Question posted! +5 XP 🙌','ok');nav('question',q.id);
+}
+
+// =============================================
+// MODALS: CREATE GROUP
+// =============================================
+function openCreateGrp(){
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-users" style="color:var(--acc)"></i> Create Study Group</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Group Name *</label><input class="fi" id="gn" placeholder="e.g. NLP Research Circle"></div>
+  <div class="fg"><label class="fl">Description</label><textarea class="fta" id="gd" placeholder="What's this group about?" style="min-height:80px"></textarea></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">AIML Topic</label><select class="fs" id="gs"><option>Machine Learning</option><option>Deep Learning</option><option>NLP</option><option>Computer Vision</option><option>DSA</option><option>Python</option><option>Statistics</option></select></div>
+    <div class="fg"><label class="fl">Emoji</label><input class="fi" id="ge" placeholder="🧠" maxlength="2" style="font-size:22px;text-align:center;padding:8px"></div>
+  </div>
+  <button class="btn btn-acc btn-w" onclick="submitCreateGrp()"><i class="fa-solid fa-plus"></i> Create Group</button>`);
+}
+
+function submitCreateGrp(){
+  const name=document.getElementById('gn')?.value?.trim();
+  if(!name){toast('Group name required','err');return}
+  const emoji=document.getElementById('ge')?.value?.trim()||'🧠';
+  const code=name.replace(/\s+/g,'').toUpperCase().slice(0,4)+Math.floor(Math.random()*90+10);
+  const g={id:gid(),name,description:document.getElementById('gd')?.value?.trim()||`AIML study group for ${document.getElementById('gs')?.value}`,code,subject:document.getElementById('gs')?.value,members:[APP.user.id],createdBy:APP.user.id,createdAt:Date.now(),emoji,color:AVCOLS[Math.floor(Math.random()*AVCOLS.length)]};
+  APP.data.groups.push(g);if(!APP.data.messages[g.id])APP.data.messages[g.id]=[];
+  addPts(APP.user,10);save();renderSBGroups();closeMod({},'force');toast(`${emoji} "${name}" created! +10 XP 🎉`,'ok');nav('group',g.id);
+}
+
+// =============================================
+// MODALS: JOIN GROUP
+// =============================================
+function openJoinGrp(){
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-door-open" style="color:var(--acc)"></i> Join Study Group</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Group Code</label><input class="fi" id="jcode" placeholder="e.g. ML42" style="text-transform:uppercase;font-family:var(--fm);font-size:18px;text-align:center;letter-spacing:3px"></div>
+  <div style="font-size:12px;color:var(--text2);margin-bottom:14px;text-align:center">Ask your friend for the group invite code</div>
+  <button class="btn btn-acc btn-w" onclick="submitJoin()"><i class="fa-solid fa-arrow-right"></i> Join Group</button>
+  <div style="margin-top:14px"><div class="st" style="font-size:13px;margin-bottom:10px">Or join a public group:</div>
+  ${APP.data.groups.filter(g=>!g.members.includes(APP.user.id)).map(g=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div class="ga" style="background:${g.color};width:28px;height:28px">${g.emoji}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${g.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">${g.members.length} members</div></div><button class="btn btn-acc btn-sm" onclick="joinGrpById('${g.id}');closeMod({},'force')">Join</button></div>`).join('')}</div>`);
+}
+
+function submitJoin(){
+  const code=document.getElementById('jcode')?.value?.trim().toUpperCase();
+  if(!code){toast('Enter a code','err');return}
+  const g=APP.data.groups.find(x=>x.code===code);
+  if(!g){toast('Group not found. Check code!','err');return}
+  if(g.members.includes(APP.user.id)){toast('Already a member!','info');closeMod({},'force');return}
+  joinGrpById(g.id);closeMod({},'force');
+}
+
+// =============================================
+// MODALS: SHARE RESOURCE
+// =============================================
+function openShareRes(){
+  const mg=APP.data.groups.filter(g=>g.members.includes(APP.user.id));
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-upload" style="color:var(--acc)"></i> Share Resource</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Title *</label><input class="fi" id="rt" placeholder="e.g. Attention is All You Need — Summary Notes"></div>
+  <div class="fg"><label class="fl">Description</label><textarea class="fta" id="rd" placeholder="What does this resource cover?" style="min-height:80px"></textarea></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Type</label><select class="fs" id="rtype"><option value="notes">📝 Notes</option><option value="pdf">📄 PDF</option><option value="link">🔗 Link</option></select></div>
+    <div class="fg"><label class="fl">Subject</label><select class="fs" id="rsub"><option>Machine Learning</option><option>Deep Learning</option><option>NLP</option><option>Computer Vision</option><option>Python</option><option>DSA</option><option>Statistics</option></select></div>
+  </div>
+  <div class="fg"><label class="fl">Group</label><select class="fs" id="rgrp">${mg.map(g=>`<option value="${g.id}">${g.emoji} ${g.name}</option>`).join('')}</select></div>
+  <button class="btn btn-acc btn-w" onclick="submitRes()"><i class="fa-solid fa-upload"></i> Share Resource (+15 XP)</button>`);
+}
+
+function submitRes(){
+  const title=document.getElementById('rt')?.value?.trim();
+  if(!title){toast('Title required','err');return}
+  const r={id:gid(),title,desc:document.getElementById('rd')?.value?.trim()||'A helpful AIML resource.',type:document.getElementById('rtype')?.value,subject:document.getElementById('rsub')?.value,groupId:document.getElementById('rgrp')?.value,authorId:APP.user.id,rating:[],ratingUsers:[],createdAt:Date.now(),url:'#',downloads:0};
+  APP.data.resources.push(r);addPts(APP.user,15);save();closeMod({},'force');toast('+15 XP for sharing! 📚','ok');nav('resources');
+}
+
+// =============================================
+// MODALS: EDIT PROFILE
+// =============================================
+function openEditProfile(){
+  const u=APP.user;
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-pen" style="color:var(--acc)"></i> Edit Profile</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Full Name</label><input class="fi" id="epn" value="${u.name}"></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Branch</label><select class="fs" id="epb"><option ${u.branch==='CSE – AIML'?'selected':''}>CSE – AIML</option><option ${u.branch==='CSE – Data Science'?'selected':''}>CSE – Data Science</option><option ${u.branch==='CSE – Core'?'selected':''}>CSE – Core</option></select></div>
+    <div class="fg"><label class="fl">Year</label><select class="fs" id="epy"><option ${u.year==='1st Year'?'selected':''}>1st Year</option><option ${u.year==='2nd Year'?'selected':''}>2nd Year</option><option ${u.year==='3rd Year'?'selected':''}>3rd Year</option><option ${u.year==='4th Year'?'selected':''}>4th Year</option></select></div>
+  </div>
+  <div class="fg"><label class="fl">Topics of Interest</label>
+    <div class="chip-wrap" id="ep-chips">${['Machine Learning','Deep Learning','Python','DSA','NLP','Computer Vision','Statistics','Neural Networks'].map(s=>`<div class="chip ${u.subjects.includes(s)?'on':''}" data-s="${s}" onclick="this.classList.toggle('on')">${s}</div>`).join('')}</div>
+  </div>
+  <button class="btn btn-acc btn-w" onclick="saveProfile()"><i class="fa-solid fa-check"></i> Save Changes</button>`);
+}
+
+function saveProfile(){
+  const name=document.getElementById('epn')?.value?.trim();
+  if(!name){toast('Name required','err');return}
+  const subjects=[...document.querySelectorAll('#ep-chips .chip.on')].map(c=>c.dataset.s);
+  const branch=document.getElementById('epb')?.value;const year=document.getElementById('epy')?.value;
+  const u=APP.data.users.find(x=>x.id===APP.user.id);
+  if(u){u.name=name;u.subjects=subjects.length?subjects:['Machine Learning'];u.branch=branch;u.year=year}
+  APP.user.name=name;APP.user.subjects=subjects;APP.user.branch=branch;APP.user.year=year;
+  saveU(APP.user);save();updateSB();closeMod({},'force');toast('Profile updated! ✅','ok');nav('profile');
+}
+
+// =============================================
+// MODALS: DAILY CHALLENGE
+// =============================================
+function openDailyChallenge(){
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-brain" style="color:var(--violet)"></i> Daily AIML Challenge</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div style="background:var(--acc-glow2);border:1px solid rgba(0,212,170,0.2);border-radius:10px;padding:15px;margin-bottom:18px"><div style="font-size:14px;font-weight:600;line-height:1.6">${APP.data.dailyChallenge.q}</div></div>
+  <div class="fg"><label class="fl">Your Answer</label><textarea class="fta" id="dc-ans" placeholder="Write your solution — explain the concept, approach, and any relevant math..." style="min-height:130px"></textarea></div>
+  <div style="font-size:12px;color:var(--text2);margin-bottom:14px;font-family:var(--fm)"><i class="fa-solid fa-star" style="color:var(--amber)"></i> Earn <strong>+${APP.data.dailyChallenge.pts} XP</strong> for completing!</div>
+  <button class="btn btn-acc btn-w" onclick="submitDC()"><i class="fa-solid fa-check"></i> Submit (+${APP.data.dailyChallenge.pts} XP)</button>`);
+}
+
+function submitDC(){
+  const ans=document.getElementById('dc-ans')?.value?.trim();
+  if(!ans){toast('Write your answer first','err');return}
+  addPts(APP.user,APP.data.dailyChallenge.pts);closeMod({},'force');toast(`Challenge complete! +${APP.data.dailyChallenge.pts} XP 🏆`,'ok');
+}
+
+// =============================================
+// MODALS: NEW PROJECT
+// =============================================
+function openNewProject(){
+  const mg=APP.data.groups.filter(g=>g.members.includes(APP.user.id));
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-flask" style="color:var(--violet)"></i> New ML Project</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Project Name *</label><input class="fi" id="pn" placeholder="e.g. Sentiment Analysis with BERT"></div>
+  <div class="fg"><label class="fl">Description</label><textarea class="fta" id="pd" placeholder="What does this project do?" style="min-height:80px"></textarea></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Status</label><select class="fs" id="ps"><option value="idea">💡 Idea</option><option value="progress">🔄 In Progress</option><option value="hold">⏸ On Hold</option><option value="done">✅ Completed</option></select></div>
+    <div class="fg"><label class="fl">Group</label><select class="fs" id="pg"><option value="">None</option>${mg.map(g=>`<option value="${g.id}">${g.emoji} ${g.name}</option>`).join('')}</select></div>
+  </div>
+  <div class="fg"><label class="fl">Tech Stack (comma-separated)</label><input class="fi" id="pt" placeholder="Python, PyTorch, FastAPI, React"></div>
+  <button class="btn btn-acc btn-w" onclick="submitProject()"><i class="fa-solid fa-plus"></i> Add Project</button>`);
+}
+
+function submitProject(){
+  const name=document.getElementById('pn')?.value?.trim();
+  if(!name){toast('Project name required','err');return}
+  const tech=(document.getElementById('pt')?.value||'Python').split(',').map(t=>t.trim()).filter(Boolean);
+  const p={id:gid(),name,desc:document.getElementById('pd')?.value?.trim()||'An exciting ML project.',tech,status:document.getElementById('ps')?.value||'idea',progress:0,authorId:APP.user.id,groupId:document.getElementById('pg')?.value||null,createdAt:Date.now()};
+  APP.data.projects.push(p);save();closeMod({},'force');toast('Project added! 🚀','ok');nav('projects');
+}
+
+// =============================================
+// MODALS: ADD INTERVIEW Q
+// =============================================
+function openAddInterview(){
+  showMod(`<div class="mhdr"><div class="mtitle"><i class="fa-solid fa-plus" style="color:var(--blue)"></i> Add Interview Question</div><button class="mclose" onclick="closeMod({target:document.getElementById('modal-bg')})"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="fg"><label class="fl">Question *</label><textarea class="fta" id="iq" placeholder="The interview question..." style="min-height:80px"></textarea></div>
+  <div class="fg"><label class="fl">Answer Guide *</label><textarea class="fta" id="ia" placeholder="Key points to cover in the answer..."></textarea></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Topic</label><select class="fs" id="itop"><option>ML Fundamentals</option><option>Deep Learning</option><option>NLP</option><option>Computer Vision</option><option>DSA</option><option>Optimization</option></select></div>
+    <div class="fg"><label class="fl">Difficulty</label><select class="fs" id="idiff"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
+  </div>
+  <div class="fg"><label class="fl">Companies (comma-separated)</label><input class="fi" id="ico" placeholder="Google, Amazon, Microsoft"></div>
+  <button class="btn btn-acc btn-w" onclick="submitInterview()"><i class="fa-solid fa-check"></i> Add Question (+10 XP)</button>`);
+}
+
+function submitInterview(){
+  const q=document.getElementById('iq')?.value?.trim(),a=document.getElementById('ia')?.value?.trim();
+  if(!q||!a){toast('Fill question and answer','err');return}
+  const co=(document.getElementById('ico')?.value||'').split(',').map(c=>c.trim()).filter(Boolean);
+  APP.data.interview.push({id:gid(),q,a,topic:document.getElementById('itop')?.value,difficulty:document.getElementById('idiff')?.value,asked:co});
+  addPts(APP.user,10);save();closeMod({},'force');toast('Question added! +10 XP 🎓','ok');nav('interview');
+}
+
+// =============================================
+// INIT
+// =============================================
+function init(){
+  if(!load())seed();
+  const th=localStorage.getItem('np_theme')||'dark';document.documentElement.setAttribute('data-theme',th);
+  document.querySelectorAll('#signup-chips .chip').forEach(c=>{c.onclick=()=>c.classList.toggle('on')});
+  const saved=loadUser();
+  if(saved){
+    const fresh=APP.data.users.find(u=>u.id===saved.id);
+    if(fresh){APP.user=fresh;document.getElementById('auth-page').style.display='none';document.getElementById('app').classList.add('on');updateSB();renderSBGroups();nav('dashboard');updateNDot()}
+    else document.getElementById('auth-page').style.display='flex';
+  }else document.getElementById('auth-page').style.display='flex';
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();document.getElementById('gsearch')?.focus()}
+    if(e.key==='Escape')document.getElementById('modal-bg').classList.remove('open');
+  });
+  document.head.insertAdjacentHTML('beforeend','<style>@keyframes tOut{to{opacity:0;transform:translateX(40px)}}</style>');
+  // Expose helpers globally for onclick
+  window.nav=nav;window.toggleSB=toggleSB;window.closeSB=closeSB;window.toast=toast;window.showMod=showMod;window.closeMod=closeMod;
+  window.rQuestions=rQuestions;window.rResources=rResources;window.voteQ=voteQ;window.voteAns=voteAns;
+  window.markBest=markBest;window.postAns=postAns;window.sendMsg=sendMsg;window.chatKey=chatKey;
+  window.dlRes=dlRes;window.rateRes=rateRes;window.submitRating=submitRating;window.copyCode=copyCode;
+  window.togglePomo=togglePomo;window.resetPomo=resetPomo;window.setPomoMode=setPomoMode;
+  window.joinGrpById=joinGrpById;window.openAskQ=openAskQ;window.submitQ=submitQ;
+  window.openCreateGrp=openCreateGrp;window.submitCreateGrp=submitCreateGrp;
+  window.openJoinGrp=openJoinGrp;window.submitJoin=submitJoin;
+  window.openShareRes=openShareRes;window.submitRes=submitRes;
+  window.openEditProfile=openEditProfile;window.saveProfile=saveProfile;
+  window.openDailyChallenge=openDailyChallenge;window.submitDC=submitDC;
+  window.openNewProject=openNewProject;window.submitProject=submitProject;
+  window.openAddInterview=openAddInterview;window.submitInterview=submitInterview;
+  window.logout=logout;window.swTab=swTab;window.doLogin=doLogin;window.doSignup=doSignup;window.demoLogin=demoLogin;
+  window.toggleTheme=toggleTheme;window.doSearch=doSearch;window.renderPomoDisplay=renderPomoDisplay;
+  window.openCreateGrp=openCreateGrp;
+}
+init();
+</script>
+</body>
+</html>
